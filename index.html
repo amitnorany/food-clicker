@@ -1,1543 +1,793 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>קליקר האוכל</title>
-<style>
-  :root {
-    --bg1: #fff8e7;
-    --bg2: #ffe4b5;
-    --accent: #ff7b00;
-    --accent-dark: #d95d00;
-    --card: rgba(255, 255, 255, 0.92);
-    --text: #2c1e16;
-    --muted: #6e5849;
-    --green: #22c55e;
-    --red: #ef4444;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>קליקר האוכל - גרסה משופרת</title>
+  <style>
+    :root {
+      --bg: #140f0c;
+      --panel: #211813;
+      --panel-2: #2c2019;
+      --accent: #ff9f1c;
+      --accent-2: #ffbf69;
+      --gold: #ffd166;
+      --text: #fff8f0;
+      --muted: #cbb8a8;
+      --success: #2ec4b6;
+      --border: rgba(255, 255, 255, 0.1);
+    }
 
-  * {
-    box-sizing: border-box;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  }
+    * {
+      box-sizing: border-box;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-  body {
-    margin: 0;
-    padding: 0;
-    min-height: 100vh;
-    background: linear-gradient(135deg, var(--bg1), var(--bg2));
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden;
-    transition: background 1.2s ease;
-  }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at top, #2b1d14 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-  /* סרגל עליון */
-  .top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    background: var(--card);
-    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    z-index: 10;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
+    .app {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+    }
 
-  .money-box {
-    display: flex;
-    flex-direction: column;
-  }
+    @media (max-width: 860px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
 
-  .money-amount {
-    font-size: 1.5rem;
-    font-weight: 900;
-    color: var(--accent-dark);
-  }
+    .card {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
 
-  .cps-info {
-    font-size: 0.8rem;
-    color: var(--muted);
-  }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
 
-  .online-badge {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #ecfdf5;
-    color: #065f46;
-    padding: 5px 10px;
-    border-radius: 20px;
-    font-size: 0.82rem;
-    font-weight: 700;
-    border: 1px solid #a7f3d0;
-  }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  .online-dot {
-    width: 9px;
-    height: 9px;
-    background: var(--green);
-    border-radius: 50%;
-    box-shadow: 0 0 6px var(--green);
-    animation: pulse 1.5s infinite;
-  }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
 
-  @keyframes pulse {
-    0%, 100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.3); opacity: 0.6; }
-  }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
 
-  .top-actions {
-    display: flex;
-    gap: 6px;
-  }
+    input, button {
+      font-family: inherit;
+    }
 
-  .icon-btn {
-    background: #fff;
-    border: 1px solid #e5d5c5;
-    border-radius: 10px;
-    padding: 7px 10px;
-    font-size: 1rem;
-    cursor: pointer;
-    position: relative;
-    transition: transform 0.1s, background 0.2s;
-  }
+    .player-input {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
 
-  .icon-btn:active { transform: scale(0.92); }
+    .player-input:focus {
+      border-color: var(--accent);
+    }
 
-  .badge-dot {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    background: var(--red);
-    color: #fff;
-    font-size: 0.65rem;
-    font-weight: bold;
-    border-radius: 50%;
-    width: 16px;
-    height: 16px;
-    display: none;
-    align-items: center;
-    justify-content: center;
-  }
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
 
-  /* אזור משחק מרכזי */
-  .main-stage {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    padding: 16px;
-    min-height: 360px;
-  }
+    .btn:active {
+      transform: scale(0.96);
+    }
 
-  .food-header {
-    text-align: center;
-    margin-bottom: 12px;
-  }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #1a110a;
+      border: none;
+    }
 
-  .food-tier {
-    font-size: 0.8rem;
-    background: rgba(255,255,255,0.7);
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-weight: 700;
-    color: var(--muted);
-  }
+    .btn-active {
+      background: var(--success);
+      color: #091d1b;
+      border-color: var(--success);
+    }
 
-  .food-name {
-    font-size: 1.5rem;
-    font-weight: 800;
-    margin: 4px 0 0;
-  }
+    .vip-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(255, 209, 102, 0.18), rgba(255, 159, 28, 0.14));
+      border: 1px solid rgba(255, 209, 102, 0.45);
+    }
 
-  /* מד קומבו */
-  .combo-wrapper {
-    width: 220px;
-    margin-bottom: 14px;
-    text-align: center;
-  }
+    .vip-box.visible {
+      display: block;
+    }
 
-  .combo-label {
-    font-size: 0.85rem;
-    font-weight: 800;
-    color: var(--accent-dark);
-    margin-bottom: 4px;
-    height: 20px;
-  }
+    .vip-title {
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
 
-  .combo-bar-bg {
-    width: 100%;
-    height: 8px;
-    background: rgba(0,0,0,0.1);
-    border-radius: 10px;
-    overflow: hidden;
-  }
+    .vip-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  .combo-bar-fill {
-    height: 100%;
-    width: 0%;
-    background: linear-gradient(90deg, #f59e0b, #ef4444);
-    transition: width 0.08s linear;
-  }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
 
-  /* מעגל לחיצה גדול */
-  .click-circle {
-    width: 265px;
-    height: 265px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, #ffffff, rgba(255,255,255,0.65));
-    border: 6px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 14px 35px rgba(0,0,0,0.14), inset 0 0 25px rgba(255, 165, 0, 0.15);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    position: relative;
-    transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1);
-    touch-action: manipulation;
-  }
+    .stat {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
 
-  .click-circle:active, .click-circle.pop {
-    transform: scale(0.94);
-  }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
 
-  .food-emoji {
-    font-size: 125px;
-    line-height: 1;
-    pointer-events: none;
-    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.15));
-    transition: transform 0.08s ease;
-  }
+    .stat-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
 
-  .click-circle.pop .food-emoji {
-    transform: scale(1.08) rotate(-3deg);
-  }
+    .click-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      border-radius: 16px;
+      background: radial-gradient(circle, rgba(255, 159, 28, 0.14) 0%, rgba(0, 0, 0, 0.25) 75%);
+      border: 1px dashed rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      overflow: hidden;
+    }
 
-  /* כפתור צדדי למאכלים שלי */
-  .side-foods-btn {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--card);
-    border: 2px solid var(--accent);
-    border-radius: 16px;
-    padding: 10px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--accent-dark);
-    z-index: 5;
-  }
+    .food-btn {
+      font-size: 5.5rem;
+      line-height: 1;
+      background: radial-gradient(circle, rgba(255, 209, 102, 0.22), transparent 70%);
+      border: none;
+      cursor: pointer;
+      padding: 18px;
+      border-radius: 50%;
+      transition: transform 0.08s ease;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    }
 
-  /* ארוחת בונוס מעופפת */
-  .bonus-meal {
-    position: fixed;
-    font-size: 46px;
-    cursor: pointer;
-    z-index: 50;
-    filter: drop-shadow(0 4px 10px rgba(255,140,0,0.6));
-    animation: floatWobble 1.2s infinite ease-in-out;
-  }
+    .food-btn:active {
+      transform: scale(0.9);
+    }
 
-  @keyframes floatWobble {
-    0%, 100% { transform: translateY(0) rotate(-6deg); }
-    50% { transform: translateY(-10px) rotate(6deg); }
-  }
+    .food-name {
+      margin-top: 10px;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
 
-  /* מספר צף בלחיצה */
-  .floating-num {
-    position: fixed;
-    pointer-events: none;
-    font-weight: 900;
-    font-size: 1.25rem;
-    color: var(--accent-dark);
-    text-shadow: 0 1px 3px rgba(255,255,255,0.9);
-    animation: floatUp 0.85s ease-out forwards;
-    z-index: 40;
-  }
+    .michelin {
+      margin-top: 4px;
+      color: var(--gold);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
 
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-75px) scale(1.2); }
-  }
+    .floating-gain {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--gold);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+      animation: floatUp 0.85s ease-out forwards;
+    }
 
-  /* חנות תחתונה */
-  .shop-panel {
-    background: var(--card);
-    border-top-left-radius: 22px;
-    border-top-right-radius: 22px;
-    box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
-    padding: 12px;
-    max-height: 44vh;
-    display: flex;
-    flex-direction: column;
-    z-index: 10;
-  }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.95); }
+      100% { opacity: 0; transform: translateY(-65px) scale(1.12); }
+    }
 
-  .shop-tabs {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
+    .golden-dish {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: linear-gradient(135deg, #ffe066, #f59f00);
+      color: #1d1204;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255, 209, 102, 0.45);
+      animation: pulseGold 1s infinite alternate;
+      z-index: 5;
+    }
 
-  .tab-btn {
-    flex: 1;
-    padding: 9px 6px;
-    border: none;
-    border-radius: 12px;
-    background: #f1e6da;
-    color: var(--muted);
-    font-weight: 800;
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.2s;
-  }
+    @keyframes pulseGold {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
 
-  .tab-btn.active {
-    background: var(--accent);
-    color: #fff;
-  }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
 
-  .shop-list {
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding-bottom: 10px;
-  }
+    .list-box {
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-left: 4px;
+    }
 
-  .shop-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #fff;
-    border: 1px solid #eee0d3;
-    border-radius: 14px;
-    padding: 10px 12px;
-    gap: 10px;
-  }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
 
-  .item-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-  .item-icon {
-    font-size: 2rem;
-    width: 44px;
-    text-align: center;
-  }
+    .item-emoji {
+      font-size: 1.7rem;
+    }
 
-  .item-title {
-    font-weight: 800;
-    font-size: 0.95rem;
-  }
+    .item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
 
-  .item-sub {
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
+    .item-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
 
-  .buy-btn {
-    background: var(--green);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-weight: 800;
-    font-size: 0.85rem;
-    cursor: pointer;
-    min-width: 92px;
-    text-align: center;
-  }
+    .achievement-unlocked {
+      border-color: rgba(46, 196, 182, 0.55);
+      background: rgba(46, 196, 182, 0.12);
+    }
 
-  .buy-btn:disabled {
-    background: #cbd5e1;
-    color: #64748b;
-    cursor: not-allowed;
-  }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1b2832;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
 
-  /* חלונות קופצים (Modals) */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.55);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 16px;
-  }
-
-  .modal-overlay.open { display: flex; }
-
-  .modal-box {
-    background: #fff;
-    border-radius: 20px;
-    width: 100%;
-    max-width: 440px;
-    max-height: 84vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-  }
-
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 14px 18px;
-    border-bottom: 1px solid #eee;
-    font-weight: 900;
-    font-size: 1.1rem;
-  }
-
-  .close-btn {
-    background: #f3f4f6;
-    border: none;
-    border-radius: 50%;
-    width: 30px;
-    height: 30px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-  .modal-body {
-    padding: 16px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .foods-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-  }
-
-  .food-card {
-    border: 2px solid #eee;
-    border-radius: 12px;
-    padding: 8px 4px;
-    text-align: center;
-    cursor: pointer;
-    background: #fafafa;
-  }
-
-  .food-card.selected {
-    border-color: var(--accent);
-    background: #fff7ed;
-  }
-
-  .food-card.locked {
-    opacity: 0.4;
-    cursor: not-allowed;
-  }
-
-  .input-row {
-    display: flex;
-    gap: 8px;
-  }
-
-  .input-row input {
-    flex: 1;
-    padding: 9px 12px;
-    border: 1px solid #ccc;
-    border-radius: 10px;
-    font-size: 0.95rem;
-  }
-
-  .primary-btn {
-    background: var(--accent);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 9px 14px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  .danger-btn {
-    background: var(--red);
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-weight: 800;
-    cursor: pointer;
-    width: 100%;
-  }
-
-  .sub-tabs {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 6px;
-  }
-
-  .sub-tab {
-    flex: 1;
-    padding: 7px;
-    border: 1px solid #ddd;
-    background: #f9fafb;
-    border-radius: 8px;
-    font-weight: 700;
-    cursor: pointer;
-    font-size: 0.82rem;
-  }
-
-  .sub-tab.active {
-    background: var(--accent);
-    color: #fff;
-    border-color: var(--accent);
-  }
-
-  .qr-box {
-    text-align: center;
-    padding: 10px;
-    background: #f8fafc;
-    border-radius: 12px;
-    border: 1px dashed #cbd5e1;
-  }
-
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 8px 10px;
-    background: #f8fafc;
-    border-radius: 8px;
-    font-size: 0.9rem;
-  }
-</style>
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
 </head>
 <body>
-
-  <!-- סרגל עליון -->
-  <div class="top-bar">
-    <div class="money-box">
-      <div class="money-amount" id="moneyDisplay">0 ₪</div>
-      <div class="cps-info" id="rateDisplay">לחיצה: 1 ₪ | אוטומטי: 0 ₪/שנ'</div>
-    </div>
-
-    <div class="online-badge" title="שחקנים מחוברים כעת">
-      <span class="online-dot"></span>
-      <span id="onlineCount">1</span> מחוברים
-    </div>
-
-    <div class="top-actions">
-      <button class="icon-btn" onclick="openModal('leaderboardModal')" title="לוח מובילים">🏆</button>
-      <button class="icon-btn" onclick="openModal('friendsModal')" title="חברים">
-        👥<span class="badge-dot" id="friendReqBadge">0</span>
-      </button>
-      <button class="icon-btn" onclick="openModal('statsModal')" title="סטטיסטיקות והגדרות">📊</button>
-      <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="סאונד">🔊</button>
-    </div>
-  </div>
-
-  <!-- אזור משחק מרכזי -->
-  <div class="main-stage">
-    <button class="side-foods-btn" onclick="openModal('myFoodsModal')">
-      <span style="font-size:1.5rem">🍽️</span>
-      <span>המאכלים<br>שלי</span>
-    </button>
-
-    <div class="food-header">
-      <span class="food-tier" id="foodTierDisplay">מאכל 1 מתוך 160</span>
-      <h2 class="food-name" id="foodNameDisplay">גזר</h2>
-    </div>
-
-    <div class="combo-wrapper">
-      <div class="combo-label" id="comboLabel">קומבו: x1.0</div>
-      <div class="combo-bar-bg">
-        <div class="combo-bar-fill" id="comboFill"></div>
-      </div>
-    </div>
-
-    <!-- מעגל לחיצה גדול שכל נקודה בו נחשבת -->
-    <div class="click-circle" id="clickCircle">
-      <div class="food-emoji" id="foodEmoji">🥕</div>
-    </div>
-  </div>
-
-  <!-- חנות תחתונה -->
-  <div class="shop-panel">
-    <div class="shop-tabs">
-      <button class="tab-btn active" id="tab-foods" onclick="switchShopTab('foods')">🥗 מאכלים</button>
-      <button class="tab-btn" id="tab-click" onclick="switchShopTab('click')">👆 שדרוג לחיצה</button>
-      <button class="tab-btn" id="tab-auto" onclick="switchShopTab('auto')">👨‍🍳 עוזרים</button>
-    </div>
-    <div class="shop-list" id="shopList"></div>
-  </div>
-
-  <!-- מודאל בחירת שם משתמש בכניסה ראשונה -->
-  <div class="modal-overlay" id="welcomeModal">
-    <div class="modal-box">
-      <div class="modal-header">ברוך הבא לקליקר האוכל! 🥕</div>
-      <div class="modal-body">
-        <p style="margin:0; font-size:0.92rem;">בחר שם משתמש שיופיע בלוח המובילים ואצל חברים:</p>
-        <div class="input-row">
-          <input type="text" id="usernameInput" placeholder="הכנס שם משתמש..." maxlength="18">
-          <button class="primary-btn" onclick="registerUsername()">התחל לשחק</button>
+  <div class="app">
+    <section class="card">
+      <div class="top-bar">
+        <div class="brand">
+          <span style="font-size:1.7rem">🍽️</span>
+          <h1>קליקר האוכל</h1>
         </div>
-        <div id="usernameError" style="color:var(--red); font-size:0.82rem;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- מודאל המאכלים שלי -->
-  <div class="modal-overlay" id="myFoodsModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span>🍽️ המאכלים שלי (<span id="unlockedCountSpan">1</span>/160)</span>
-        <button class="close-btn" onclick="closeModal('myFoodsModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="margin:0; font-size:0.82rem; color:var(--muted);">לחץ על כל מאכל שפתחת כדי להציג אותו במעגל המרכזי (הרווח נשאר לפי השיא שלך):</p>
-        <div class="foods-grid" id="myFoodsGrid"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- מודאל לוח מובילים -->
-  <div class="modal-overlay" id="leaderboardModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span>🏆 לוח מובילים עולמי</span>
-        <button class="close-btn" onclick="closeModal('leaderboardModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="sub-tabs">
-          <button class="sub-tab active" id="lb-tab-money" onclick="switchLbTab('money')">💰 הכי הרבה כסף</button>
-          <button class="sub-tab" id="lb-tab-food" onclick="switchLbTab('food')">🍔 המאכל הכי מתקדם</button>
-        </div>
-        <div id="leaderboardList" style="display:flex; flex-direction:column; gap:6px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- מודאל חברים -->
-  <div class="modal-overlay" id="friendsModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span>👥 חברים</span>
-        <button class="close-btn" onclick="closeModal('friendsModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="sub-tabs">
-          <button class="sub-tab active" id="fr-tab-list" onclick="switchFrTab('list')">החברים שלי</button>
-          <button class="sub-tab" id="fr-tab-add" onclick="switchFrTab('add')">הוסף חבר</button>
-          <button class="sub-tab" id="fr-tab-req" onclick="switchFrTab('req')">בקשות (<span id="reqTabCount">0</span>)</button>
-        </div>
-
-        <div id="frSectionList"></div>
-
-        <div id="frSectionAdd" style="display:none; flex-direction:column; gap:10px;">
-          <div>
-            <strong>1. הוספה לפי שם משתמש:</strong>
-            <div class="input-row" style="margin-top:4px;">
-              <input type="text" id="friendNameInput" placeholder="שם המשתמש של החבר...">
-              <button class="primary-btn" onclick="sendFriendRequestByName()">שלח בקשה</button>
-            </div>
-            <div id="friendAddMsg" style="font-size:0.8rem; margin-top:4px;"></div>
-          </div>
-
-          <div class="qr-box">
-            <strong>2. קוד QR אישי שלך:</strong>
-            <div style="margin:8px 0;">
-              <img id="myQrImg" src="" alt="QR" style="width:130px; height:130px; border-radius:8px;">
-            </div>
-            <div style="font-size:0.78rem; color:var(--muted);">תן לחבר לסרוק כדי לשלוח לך בקשת חברות</div>
-          </div>
-
-          <div>
-            <strong>3. קישור הזמנה ישיר:</strong>
-            <div class="input-row" style="margin-top:4px;">
-              <input type="text" id="inviteLinkInput" readonly>
-              <button class="primary-btn" onclick="copyInviteLink()">העתק</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="frSectionReq" style="display:none; flex-direction:column; gap:8px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- מודאל סטטיסטיקות ואיפוס -->
-  <div class="modal-overlay" id="statsModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span>📊 סטטיסטיקות והגדרות</span>
-        <button class="close-btn" onclick="closeModal('statsModal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="stat-row"><span>שם משתמש:</span><strong id="statUsername">-</strong></div>
-        <div class="stat-row"><span>סך הכל לחיצות:</span><strong id="statClicks">0</strong></div>
-        <div class="stat-row"><span>סך הכל כסף שנצבר:</span><strong id="statTotalEarned">0 ₪</strong></div>
-        <div class="stat-row"><span>שיא קומבו:</span><strong id="statMaxCombo">x1.0</strong></div>
-        <div class="stat-row"><span>ארוחות בונוס שנתפסו:</span><strong id="statBonusCaught">0</strong></div>
-        <div class="stat-row"><span>מאכלים שנפתחו:</span><strong id="statFoodsUnlocked">1 / 160</strong></div>
-
-        <hr style="border:none; border-top:1px solid #eee; width:100%;">
-        <button class="danger-btn" onclick="startResetConfirm()">🥕 חזרה לגזר (איפוס התקדמות)</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- מודאל אישור כפול לחזרה לגזר -->
-  <div class="modal-overlay" id="resetConfirmModal">
-    <div class="modal-box">
-      <div class="modal-header" style="color:var(--red);">⚠️ חזרה לגזר</div>
-      <div class="modal-body">
-        <p id="resetConfirmText" style="margin:0; font-weight:700;"></p>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button class="danger-btn" id="resetConfirmYesBtn" onclick="advanceResetConfirm()">כן, המשך</button>
-          <button class="primary-btn" style="background:#64748b; width:100%;" onclick="closeModal('resetConfirmModal')">ביטול</button>
+        <div class="controls-row">
+          <input id="playerNameInput" class="player-input" type="text" placeholder="שם שף (למשל Amit Norany)" />
+          <button id="soundBtn" class="btn" type="button">🔊 צליל פעיל</button>
+          <button id="resetBtn" class="btn" type="button">איפוס</button>
         </div>
       </div>
-    </div>
+
+      <div id="vipPanel" class="vip-box">
+        <div class="vip-title">👑 פאנל בונוסים בלעדי עבור Amit Norany</div>
+        <div class="vip-buttons">
+          <button id="mult2Btn" class="btn" type="button">מכפיל x2 (כבוי)</button>
+          <button id="mult5Btn" class="btn" type="button">מכפיל x5 (כבוי)</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat">
+          <div class="stat-label">תקציב נוכחי</div>
+          <div id="moneyStat" class="stat-value">₪0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">הכנסה לשנייה</div>
+          <div id="cpsStat" class="stat-value">₪0/שנ׳</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">כוח לחיצה</div>
+          <div id="cpcStat" class="stat-value">₪1</div>
+        </div>
+      </div>
+
+      <div id="clickStage" class="click-stage">
+        <button id="mainFoodBtn" class="food-btn" type="button" aria-label="לחץ להכנת מנה">🍕</button>
+        <div id="foodNameLabel" class="food-name">פיצה מרגריטה</div>
+        <div id="michelinLabel" class="michelin">⭐ דירוג מישלן: 0 כוכבים</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button id="tabShopBtn" class="btn btn-primary" type="button">🛒 מטבח ומנות (140)</button>
+        <button id="tabAchBtn" class="btn" type="button">🏆 הישגים</button>
+      </div>
+      <div id="listContainer" class="list-box"></div>
+    </section>
   </div>
 
-  <!-- Firebase SDK (Compat לגרסה יציבה ומהירה בקובץ יחיד) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <div id="toast" class="toast"></div>
 
-<script>
-// ==========================================
-// 1. הגדרות Firebase של הפרויקט שלך
-// ==========================================
-const firebaseConfig = {
-  apiKey: "AIzaSyCVfc-pZh1SyN5S8QjWPicn9KgknGLR_ZI",
-  authDomain: "food-clicker-bc7b0.firebaseapp.com",
-  databaseURL: "https://food-clicker-bc7b0-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "food-clicker-bc7b0",
-  storageBucket: "food-clicker-bc7b0.firebasestorage.app",
-  messagingSenderId: "353979414722",
-  appId: "1:353979414722:web:1bfcdee408b552ddf2e35b",
-  measurementId: "G-Q2DX11HLE9"
-};
+  <script>
+    const SAVE_KEY = "food_clicker_save_v2";
+    const EMOJIS = ["🍕","🍔","🍣","🌮","🍜","🥐","🍩","🥞","🥟","🍤","🥗","🥩","🍛","🍦","🧁","🥨","🧇","🍲","🥘","🍱"];
+    const DISH_ADJECTIVES = ["קלאסי","חריף","מעושן","טרי","זהוב","מלכותי","אומנותי","ביתי","אקזוטי","פריסאי","יפני","איטלקי","מקסיקני","ים-תיכוני","סודי"];
+    const DISH_BASES = ["פיצה","בורגר","סושי","טאקו","ראמן","קרואסון","דונאט","פנקייק","דים סאם","שרימפס","סלט","סטייק","קארי","גלידה","קאפקייק","פרעצל","וופל","מרק","פאייה","בנטו"];
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+    const FOODS = Array.from({ length: 140 }, (_, i) => {
+      const idx = i + 1;
+      const emoji = EMOJIS[i % EMOJIS.length];
+      const adj = DISH_ADJECTIVES[i % DISH_ADJECTIVES.length];
+      const base = DISH_BASES[Math.floor(i / DISH_ADJECTIVES.length) % DISH_BASES.length];
+      const baseCost = Math.round(15 * Math.pow(1.13, i));
+      const baseCps = Math.max(1, Math.round(1.2 * Math.pow(1.115, i)));
+      return {
+        id: idx,
+        name: `${base} ${adj} #${idx}`,
+        emoji,
+        cost: baseCost,
+        cps: baseCps
+      };
+    });
 
-// ==========================================
-// 2. רשימת 160 מאכלים (מהגזר הפשוט ועד למנות יוקרה)
-// ==========================================
-const BASE_FOODS = [
-  ["🥕","גזר"],["🥔","תפוח אדמה"],["🧅","בצל"],["🧄","שום"],["🥒","מלפפון"],["🍅","עגבנייה"],["🥬","חסה"],["🌽","תירס"],
-  ["🌶️","פלפל חריף"],["🫑","פלפל מתוק"],["🍆","חציל"],["🥦","ברוקולי"],["🍄","פטרייה"],["🥜","בוטנים"],["🌰","ערמונים"],["🍞","פרוסת לחם"],
-  ["🥖","באגט"],["🥨","בייגלה"],["🥯","בייגל"],["🥞","פנקייק"],["🧇","וופל בלגי"],["🧀","גבינה צהובה"],["🥚","ביצה"],["🍳","ביצת עין"],
-  ["🥓","רצועת בייקון"],["🌭","נקניקייה בלחמנייה"],["🍔","המבורגר קלאסי"],["🍟","צ'יפס"],["🍕","משולש פיצה"],["🥪","כריך טרי"],["🥙","פיתה פלאפל"],["🧆","כדורי פלאפל"],
-  ["🌮","טאקו"],["🌯","בוריטו"],["🫔","טמאלה"],["🥗","סלט יווני"],["🥘","מחבת פאייה"],["🫕","פונדו גבינות"],["🥫","קופסת שימורים"],["🍝","ספגטי בולונז"],
-  ["🍜","מרק ראמן"],["🍲","קדירת ירקות"],["🍛","אורז וקארי"],["🍣","סושי סלמון"],["🍱","קופסת בנטו"],["🥟","כיסוני גיוזה"],["🦪","צדפה טרייה"],["🍤","שרימפס מטוגן"],
-  ["🍙","אוניגירי"],["🍚","קערת אורז"],["🍘","קרקר אורז"],["🍥","עוגת דג"],["🥠","עוגיית מזל"],["🥮","עוגת ירח"],["🍢","שיפוד אודן"],["🍡","שיפוד דנגו"],
-  ["🍧","ברד פירות"],["🍨","גלידת וניל"],["🍦","גביע גלידה"],["🥧","פאי תפוחים"],["🧁","קאפקייק"],["🍰","עוגת תותים"],["🎂","עוגת יום הולדת"],["🍮","קרם קרמל"],
-  ["🍭","סוכרייה על מקל"],["🍬","סוכריית טופי"],["🍫","חפיסת שוקולד"],["🍿","פופקורן"],["🍩","דונאט מזוגג"],["🍪","עוגיית שוקולד צ'יפס"],["🍯","צנצנת דבש"],["🥛","כוס חלב"],
-  ["☕","אספרסו"],["🫖","קנקן תה"],["🍵","תה ירוק מאצ'ה"],["🍶","סאקה מסורתי"],["🍾","שמפניה חגיגית"],["🍷","יין אדום"],["🍸","קוקטייל מרטיני"],["🍹","קוקטייל טרופי"],
-  ["🍺","כוס בירה"],["🍻","זוג בירות"],["🥂","הרמת כוסית"],["🥃","ויסקי מיושן"],["🥤","כוס מוגזת"],["🧋","תה בועות בובה"],["🧃","מיץ תפוזים"],["🧉","משקה מאטה"],
-  ["🧊","קוביית קרח"],["🍎","תפוח אדום"],["🍏","תפוח ירוק"],["🍐","אגס עסיסי"],["🍊","קלמנטינה"],["🍋","לימון חמוץ"],["🍌","בננה"],["🍉","פלח אבטיח"],
-  ["🍇","אשכול ענבים"],["🍓","תות שדה"],["🫐","אוכמניות"],["🍈","מלון מתוק"],["🍒","דובדבנים"],["🍑","אפרסק"],["🥭","מנגו טרופי"],["🍍","אננס"],
-  ["🥥","אגוז קוקוס"],["🥝","קיווי"],["🫒","זיתים ירוקים"],["🥑","אבוקדו"],["🍠","בטטה צלויה"],["🥐","קרואסון חמאה"],["🥩","סטייק אנטריקוט"],["🍗","שוק עוף צלוי"],
-  ["🍖","צלעות בשר"],["🦴","עצם עסיסית"],["🦞","לובסטר מלכותי"],["🦀","סרטן ים"],["🦑","דיונון על האש"],["🦐","חסילון מוקפץ"],["🐟","דג טרי"],["🐠","דג טרופי"],
-  ["🐡","דג פוגו נדיר"],["🦈","סנפיר כריש"],["🐙","תמנון צלוי"],["🐚","קונכיית ים"],["🥣","קערת דגנים"],["🥡","נודלס בקופסה"],["🥢","מקלות אכילה"],["🧂","מלח הימלאיה"],
-  ["🧈","חמאה צרפתית"],["🍯","דבש מלכות"],["🥞","מגדל פנקייקים"],["🧇","וופל קצפת"],["🍔","דאבל צ'יזבורגר"],["🍕","פיצה שף איטלקית"],["🍣","קומבינציית סושי זוגית"],["🍜","ראמן שף יפני"],
-  ["🥩","סטייק וואגיו A5"],["🦞","לובסטר בחמאת שום"],["🍰","עוגת שוקולד בלגית"],["🎂","עוגת קומות מפוארת"],["🍫","פרלין שוקולד זהב"],["🥂","שמפניית וינטג'"],["☕","קפה קופי לואק"],["🍨","גלידת זהב אכיל"],
-  ["👑","סעודת מלכים"],["💎","קוויאר יהלומים"],["🌟","מנת כוכב מישלן"],["🔥","ארוחת גורמה לוהטת"],["🚀","מזון אסטרונאוטים"],["🌈","קינוח חד-קרן"],["🏆","גביע השף העולמי"],["🌍","משתה חובק עולם"],
-  ["🪐","מעדן גלקטי"],["✨","אמברוסיה של האלים"],["🐉","ביצת דרקון צלויה"],["🦄","עוגת פלאים"],["🧙","שיקוי טעמים עתיק"],["🏰","נשף הארמון הגדול"],["🎇","סעודת הזיקוקים"],["👑","כתר המאסטר שף"]
-];
+    const ACHIEVEMENTS = [
+      { id: "c10", title: "טבח מתחיל", desc: "בצע 10 לחיצות על המנה", check: s => s.clicks >= 10 },
+      { id: "c100", title: "שף בפעולה", desc: "בצע 100 לחיצות על המנה", check: s => s.clicks >= 100 },
+      { id: "m1000", title: "קופה רושמת", desc: "צבור סך הכול ₪1,000", check: s => s.totalEarned >= 1000 },
+      { id: "m100000", title: "אימפריית אוכל", desc: "צבור סך הכול ₪100,000", check: s => s.totalEarned >= 100000 },
+      { id: "f10", title: "תפריט מגוון", desc: "החזק לפחות 10 מנות בסך הכול", check: s => totalOwnedFoods(s) >= 10 },
+      { id: "star1", title: "כוכב מישלן ראשון", desc: "הגע לדירוג כוכב מישלן 1", check: s => getMichelinStars(s) >= 1 },
+      { id: "star3", title: "שלושה כוכבי מישלן", desc: "הגע לדירוג 3 כוכבי מישלן", check: s => getMichelinStars(s) >= 3 }
+    ];
 
-// יצירת 160 מאכלים עם קצב התקדמות איטי ומאתגר
-const FOODS = BASE_FOODS.map((item, idx) => {
-  // נוסחה מעריכית מאתגרת כך שלוקח זמן לפתוח את כולם
-  const cost = idx === 0 ? 0 : Math.floor(25 * Math.pow(1.42, idx));
-  const clickVal = idx === 0 ? 1 : Math.max(2, Math.floor(1.5 * Math.pow(1.36, idx)));
-  return {
-    id: idx,
-    emoji: item[0],
-    name: item[1],
-    cost: cost,
-    clickVal: clickVal
-  };
-});
+    const state = loadState();
+    let activeTab = "shop";
+    let audioCtx = null;
 
-// שדרוגי לחיצה
-const CLICK_UPGRADES = [
-  { id: 'c1', name: 'סכין חיתוך חדה', emoji: '🔪', baseCost: 50, mult: 1.55, addClick: 2 },
-  { id: 'c2', name: 'קרש חיתוך מעץ אלון', emoji: '🪵', baseCost: 350, mult: 1.6, addClick: 12 },
-  { id: 'c3', name: 'מחבת ברזל יצוק', emoji: '🍳', baseCost: 2400, mult: 1.65, addClick: 75 },
-  { id: 'c4', name: 'תנור טורבו מקצועי', emoji: '🔥', baseCost: 18000, mult: 1.7, addClick: 450 },
-  { id: 'c5', name: 'מיקסר תעשייתי', emoji: '⚙️', baseCost: 140000, mult: 1.75, addClick: 2800 },
-  { id: 'c6', name: 'תיבול סודי של השף', emoji: '🧂', baseCost: 1200000, mult: 1.8, addClick: 18000 },
-  { id: 'c7', name: 'מטבח מולקולרי', emoji: '🧪', baseCost: 12000000, mult: 1.85, addClick: 120000 },
-  { id: 'c8', name: 'מגע הזהב הקולינרי', emoji: '✨', baseCost: 150000000, mult: 1.9, addClick: 900000 }
-];
-
-// עוזרים אוטומטיים
-const AUTO_HELPERS = [
-  { id: 'a1', name: 'שוטף כלים נמרץ', emoji: '🧽', baseCost: 40, mult: 1.48, cps: 1 },
-  { id: 'a2', name: 'טבח מתחיל', emoji: '🧑‍🍳', baseCost: 280, mult: 1.52, cps: 7 },
-  { id: 'a3', name: 'אופה שכונתי', emoji: '🥖', baseCost: 1900, mult: 1.56, cps: 42 },
-  { id: 'a4', name: 'קונדיטור צרפתי', emoji: '🧁', baseCost: 14000, mult: 1.6, cps: 260 },
-  { id: 'a5', name: 'שף סושי יפני', emoji: '🍣', baseCost: 110000, mult: 1.64, cps: 1650 },
-  { id: 'a6', name: 'מסעדת יוקרה', emoji: '🍽️', baseCost: 950000, mult: 1.68, cps: 11000 },
-  { id: 'a7', name: 'מפעל מזון עולמי', emoji: '🏭', baseCost: 8500000, mult: 1.72, cps: 75000 },
-  { id: 'a8', name: 'אימפריית אוכל גלקטית', emoji: '🛸', baseCost: 90000000, mult: 1.76, cps: 550000 }
-];
-
-// ערכות רקע מתחלפות לפי התקדמות
-const BG_THEMES = [
-  ['#fff8e7', '#ffe4b5'], // גזר / התחלה
-  ['#ecfdf5', '#a7f3d0'], // ירקות טריים
-  ['#fef2f2', '#fecaca'], // פיצות והמבורגרים
-  ['#eff6ff', '#bfdbfe'], // פירות ים וסושי
-  ['#fdf4ff', '#f5d0fe'], // קינוחים ומאפים
-  ['#fffbeb', '#fde68a'], // גורמה ומישלן
-  ['#f5f3ff', '#ddd6fe']  // אגדי / גלקטי
-];
-
-// ==========================================
-// 3. ניהול מצב המשחק ושמירה חסינת עדכונים
-// ==========================================
-const SAVE_KEY = 'food_clicker_save_v1';
-
-const DEFAULT_STATE = {
-  schemaVersion: 1,
-  playerId: 'p_' + Math.random().toString(36).substring(2, 11) + Date.now().toString(36),
-  username: '',
-  money: 0,
-  highestFoodIndex: 0,
-  selectedFoodIndex: 0,
-  clickUpgrades: {},
-  autoHelpers: {},
-  soundOn: true,
-  stats: {
-    totalClicks: 0,
-    totalEarned: 0,
-    maxCombo: 1.0,
-    bonusCaught: 0
-  }
-};
-
-let state = loadGame();
-let currentShopTab = 'foods';
-let currentLbTab = 'money';
-let currentFrTab = 'list';
-let comboPoints = 0; // 0 עד 100
-let resetStep = 0;
-
-function loadGame() {
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    const parsed = JSON.parse(raw);
-    // מיזוג בטוח ששומר על כל נתוני השחקן גם אם מוסיפים שדות בעתיד
-    return {
-      ...DEFAULT_STATE,
-      ...parsed,
-      clickUpgrades: { ...(parsed.clickUpgrades || {}) },
-      autoHelpers: { ...(parsed.autoHelpers || {}) },
-      stats: { ...DEFAULT_STATE.stats, ...(parsed.stats || {}) }
+    const els = {
+      playerNameInput: document.getElementById("playerNameInput"),
+      soundBtn: document.getElementById("soundBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      vipPanel: document.getElementById("vipPanel"),
+      mult2Btn: document.getElementById("mult2Btn"),
+      mult5Btn: document.getElementById("mult5Btn"),
+      moneyStat: document.getElementById("moneyStat"),
+      cpsStat: document.getElementById("cpsStat"),
+      cpcStat: document.getElementById("cpcStat"),
+      clickStage: document.getElementById("clickStage"),
+      mainFoodBtn: document.getElementById("mainFoodBtn"),
+      foodNameLabel: document.getElementById("foodNameLabel"),
+      michelinLabel: document.getElementById("michelinLabel"),
+      tabShopBtn: document.getElementById("tabShopBtn"),
+      tabAchBtn: document.getElementById("tabAchBtn"),
+      listContainer: document.getElementById("listContainer"),
+      toast: document.getElementById("toast")
     };
-  } catch (e) {
-    return JSON.parse(JSON.stringify(DEFAULT_STATE));
-  }
-}
 
-function saveGame() {
-  try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
-
-// עיצוב מספרים גדולים בצורה קריאה בעברית
-function formatNum(n) {
-  if (n < 1000) return Math.floor(n).toLocaleString('he-IL');
-  const units = ['', ' אלף', ' מיליון', ' מיליארד', ' טריליון', ' קוודריליון', ' קווינטיליון', ' סקסטיליון', ' ספטיליון', ' אוקטיליון'];
-  let tier = Math.floor(Math.log10(n) / 3);
-  if (tier >= units.length) return n.toExponential(2);
-  const scaled = n / Math.pow(10, tier * 3);
-  return scaled.toFixed(scaled < 10 ? 2 : 1) + units[tier];
-}
-
-function getBaseClickPower() {
-  let power = FOODS[state.highestFoodIndex].clickVal;
-  CLICK_UPGRADES.forEach(u => {
-    const lvl = state.clickUpgrades[u.id] || 0;
-    power += lvl * u.addClick;
-  });
-  return power;
-}
-
-function getComboMultiplier() {
-  // בין x1.0 ל-x3.0
-  return 1 + (comboPoints / 100) * 2;
-}
-
-function getAutoCPS() {
-  let cps = 0;
-  AUTO_HELPERS.forEach(h => {
-    const lvl = state.autoHelpers[h.id] || 0;
-    cps += lvl * h.cps;
-  });
-  return cps;
-}
-
-function getUpgradeCost(base, mult, lvl) {
-  return Math.floor(base * Math.pow(mult, lvl));
-}
-
-// ==========================================
-// 4. אפקטים קוליים (Web Audio API ללא תלות בקבצים)
-// ==========================================
-let audioCtx = null;
-function playTone(freq, type = 'sine', duration = 0.08, vol = 0.12) {
-  if (!state.soundOn) return;
-  try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
-  } catch (e) {}
-}
-
-function toggleSound() {
-  state.soundOn = !state.soundOn;
-  document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
-  saveGame();
-}
-
-// ==========================================
-// 5. לחיצה על המעגל המרכזי, קומבו וארוחות בונוס
-// ==========================================
-const clickCircle = document.getElementById('clickCircle');
-
-function handleCircleClick(e) {
-  e.preventDefault();
-  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-
-  comboPoints = Math.min(100, comboPoints + 7);
-  const mult = getComboMultiplier();
-  if (mult > state.stats.maxCombo) state.stats.maxCombo = Number(mult.toFixed(2));
-
-  const earned = Math.max(1, Math.floor(getBaseClickPower() * mult));
-  state.money += earned;
-  state.stats.totalClicks += 1;
-  state.stats.totalEarned += earned;
-
-  // אנימציית לחיצה
-  clickCircle.classList.remove('pop');
-  void clickCircle.offsetWidth;
-  clickCircle.classList.add('pop');
-  setTimeout(() => clickCircle.classList.remove('pop'), 90);
-
-  // סאונד שעולה בטון לפי הקומבו
-  playTone(280 + comboPoints * 3.5, 'triangle', 0.07, 0.14);
-
-  // מספר צף בדיוק במקום שבו לחצת בתוך המעגל
-  spawnFloatingText(clientX, clientY, '+' + formatNum(earned) + ' ₪');
-
-  updateUI();
-}
-
-clickCircle.addEventListener('pointerdown', handleCircleClick);
-
-function spawnFloatingText(x, y, text) {
-  const el = document.createElement('div');
-  el.className = 'floating-num';
-  el.textContent = text;
-  el.style.left = (x - 25) + 'px';
-  el.style.top = (y - 20) + 'px';
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 850);
-}
-
-// ארוחות בונוס אקראיות
-function spawnBonusMeal() {
-  const bonusEmojis = ['🎁', '🍔', '🍕', '🍩', '👑', '💎'];
-  const el = document.createElement('div');
-  el.className = 'bonus-meal';
-  el.textContent = bonusEmojis[Math.floor(Math.random() * bonusEmojis.length)];
-  el.style.left = (15 + Math.random() * 70) + 'vw';
-  el.style.top = (22 + Math.random() * 42) + 'vh';
-
-  el.onclick = (e) => {
-    e.stopPropagation();
-    const reward = Math.max(50, Math.floor((getBaseClickPower() * 25) + (getAutoCPS() * 15)));
-    state.money += reward;
-    state.stats.totalEarned += reward;
-    state.stats.bonusCaught += 1;
-    playTone(580, 'sine', 0.15, 0.2);
-    setTimeout(() => playTone(780, 'sine', 0.2, 0.2), 90);
-    spawnFloatingText(e.clientX, e.clientY, 'בונוס! +' + formatNum(reward) + ' ₪');
-    el.remove();
-    updateUI();
-  };
-
-  document.body.appendChild(el);
-  setTimeout(() => { if (el.parentNode) el.remove(); }, 7500);
-}
-
-setInterval(() => {
-  if (Math.random() < 0.45) spawnBonusMeal();
-}, 28000);
-
-// ==========================================
-// 6. לולאת משחק (הכנסה אוטומטית ודעיכת קומבו)
-// ==========================================
-setInterval(() => {
-  const cps = getAutoCPS();
-  if (cps > 0) {
-    const tickEarn = cps / 10;
-    state.money += tickEarn;
-    state.stats.totalEarned += tickEarn;
-  }
-  if (comboPoints > 0) {
-    comboPoints = Math.max(0, comboPoints - 2.2);
-  }
-  updateTopAndComboUI();
-}, 100);
-
-setInterval(() => {
-  saveGame();
-  syncPlayerToFirebase();
-}, 5000);
-
-// ==========================================
-// 7. חנות ורשימת המאכלים שלי
-// ==========================================
-function switchShopTab(tab) {
-  currentShopTab = tab;
-  ['foods', 'click', 'auto'].forEach(t => {
-    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
-  });
-  renderShop();
-}
-
-function renderShop() {
-  const list = document.getElementById('shopList');
-  list.innerHTML = '';
-
-  if (currentShopTab === 'foods') {
-    // מציג את המאכל הבא לפתיחה ועוד כמה קדימה כדי לראות למה שואפים
-    const startIdx = state.highestFoodIndex + 1;
-    if (startIdx >= FOODS.length) {
-      list.innerHTML = '<div style="text-align:center; padding:20px; font-weight:800;">🎉 פתחת את כל 160 המאכלים במשחק!</div>';
-      return;
-    }
-    const endIdx = Math.min(FOODS.length, startIdx + 6);
-    for (let i = startIdx; i < endIdx; i++) {
-      const f = FOODS[i];
-      const isNext = (i === startIdx);
-      const canBuy = isNext && state.money >= f.cost;
-
-      const row = document.createElement('div');
-      row.className = 'shop-item';
-      row.innerHTML = `
-        <div class="item-left">
-          <div class="item-icon">${isNext ? f.emoji : '🔒'}</div>
-          <div>
-            <div class="item-title">${isNext ? f.name : 'מאכל #' + (i + 1)}</div>
-            <div class="item-sub">רווח בסיס ללחיצה: ${formatNum(f.clickVal)} ₪</div>
-          </div>
-        </div>
-        <button class="buy-btn" ${canBuy ? '' : 'disabled'} onclick="buyNextFood(${i})">
-          ${isNext ? formatNum(f.cost) + ' ₪' : 'נעול'}
-        </button>
-      `;
-      list.appendChild(row);
-    }
-  } else if (currentShopTab === 'click') {
-    CLICK_UPGRADES.forEach(u => {
-      const lvl = state.clickUpgrades[u.id] || 0;
-      const cost = getUpgradeCost(u.baseCost, u.mult, lvl);
-      const canBuy = state.money >= cost;
-
-      const row = document.createElement('div');
-      row.className = 'shop-item';
-      row.innerHTML = `
-        <div class="item-left">
-          <div class="item-icon">${u.emoji}</div>
-          <div>
-            <div class="item-title">${u.name} <span style="color:var(--accent-dark)">(רמה ${lvl})</span></div>
-            <div class="item-sub">+${formatNum(u.addClick)} ₪ לכל לחיצה</div>
-          </div>
-        </div>
-        <button class="buy-btn" ${canBuy ? '' : 'disabled'} onclick="buyClickUpgrade('${u.id}')">
-          ${formatNum(cost)} ₪
-        </button>
-      `;
-      list.appendChild(row);
-    });
-  } else if (currentShopTab === 'auto') {
-    AUTO_HELPERS.forEach(h => {
-      const lvl = state.autoHelpers[h.id] || 0;
-      const cost = getUpgradeCost(h.baseCost, h.mult, lvl);
-      const canBuy = state.money >= cost;
-
-      const row = document.createElement('div');
-      row.className = 'shop-item';
-      row.innerHTML = `
-        <div class="item-left">
-          <div class="item-icon">${h.emoji}</div>
-          <div>
-            <div class="item-title">${h.name} <span style="color:var(--accent-dark)">(x${lvl})</span></div>
-            <div class="item-sub">+${formatNum(h.cps)} ₪ לשנייה</div>
-          </div>
-        </div>
-        <button class="buy-btn" ${canBuy ? '' : 'disabled'} onclick="buyAutoHelper('${h.id}')">
-          ${formatNum(cost)} ₪
-        </button>
-      `;
-      list.appendChild(row);
-    });
-  }
-}
-
-function buyNextFood(idx) {
-  const f = FOODS[idx];
-  if (idx !== state.highestFoodIndex + 1 || state.money < f.cost) return;
-  state.money -= f.cost;
-  state.highestFoodIndex = idx;
-  state.selectedFoodIndex = idx;
-  playTone(520, 'sine', 0.12, 0.2);
-  setTimeout(() => playTone(680, 'sine', 0.18, 0.2), 100);
-  saveGame();
-  syncPlayerToFirebase();
-  updateUI();
-}
-
-function buyClickUpgrade(id) {
-  const u = CLICK_UPGRADES.find(x => x.id === id);
-  const lvl = state.clickUpgrades[id] || 0;
-  const cost = getUpgradeCost(u.baseCost, u.mult, lvl);
-  if (state.money < cost) return;
-  state.money -= cost;
-  state.clickUpgrades[id] = lvl + 1;
-  playTone(440, 'triangle', 0.08, 0.15);
-  saveGame();
-  updateUI();
-}
-
-function buyAutoHelper(id) {
-  const h = AUTO_HELPERS.find(x => x.id === id);
-  const lvl = state.autoHelpers[id] || 0;
-  const cost = getUpgradeCost(h.baseCost, h.mult, lvl);
-  if (state.money < cost) return;
-  state.money -= cost;
-  state.autoHelpers[id] = lvl + 1;
-  playTone(400, 'triangle', 0.08, 0.15);
-  saveGame();
-  updateUI();
-}
-
-function renderMyFoodsGrid() {
-  const grid = document.getElementById('myFoodsGrid');
-  document.getElementById('unlockedCountSpan').textContent = state.highestFoodIndex + 1;
-  grid.innerHTML = '';
-
-  FOODS.forEach((f, idx) => {
-    const unlocked = idx <= state.highestFoodIndex;
-    const selected = idx === state.selectedFoodIndex;
-    const card = document.createElement('div');
-    card.className = 'food-card' + (unlocked ? '' : ' locked') + (selected ? ' selected' : '');
-    card.innerHTML = `
-      <div style="font-size:1.8rem">${unlocked ? f.emoji : '❓'}</div>
-      <div style="font-size:0.72rem; font-weight:700; margin-top:2px;">${unlocked ? f.name : '#' + (idx + 1)}</div>
-    `;
-    if (unlocked) {
-      card.onclick = () => {
-        state.selectedFoodIndex = idx;
-        saveGame();
-        updateUI();
-        renderMyFoodsGrid();
+    function defaultState() {
+      return {
+        playerName: "Amit Norany",
+        money: 0,
+        totalEarned: 0,
+        clicks: 0,
+        soundOn: true,
+        vipX2: false,
+        vipX5: false,
+        owned: {},
+        unlockedAch: {}
       };
     }
-    grid.appendChild(card);
-  });
-}
 
-// ==========================================
-// 8. עדכון ממשק המשתמש ורקע דינמי
-// ==========================================
-function updateTopAndComboUI() {
-  document.getElementById('moneyDisplay').textContent = formatNum(state.money) + ' ₪';
-  const mult = getComboMultiplier();
-  const effectiveClick = Math.floor(getBaseClickPower() * mult);
-  document.getElementById('rateDisplay').textContent =
-    `לחיצה: ${formatNum(effectiveClick)} ₪ | אוטומטי: ${formatNum(getAutoCPS())} ₪/שנ'`;
-
-  document.getElementById('comboLabel').textContent = `קומבו: x${mult.toFixed(1)}`;
-  document.getElementById('comboFill').style.width = comboPoints + '%';
-
-  // עדכון כפתורי קנייה בזמן אמת בלי לבנות מחדש את כל הרשימה
-  const buttons = document.querySelectorAll('#shopList .buy-btn');
-  if (currentShopTab === 'foods') {
-    const nextIdx = state.highestFoodIndex + 1;
-    if (buttons[0] && FOODS[nextIdx]) {
-      buttons[0].disabled = state.money < FOODS[nextIdx].cost;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
     }
-  } else if (currentShopTab === 'click') {
-    CLICK_UPGRADES.forEach((u, i) => {
-      if (buttons[i]) {
-        const cost = getUpgradeCost(u.baseCost, u.mult, state.clickUpgrades[u.id] || 0);
-        buttons[i].disabled = state.money < cost;
+
+    function saveState() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function playTone(freq = 520, duration = 0.06) {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function vibrate(ms = 12) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch {}
       }
-    });
-  } else if (currentShopTab === 'auto') {
-    AUTO_HELPERS.forEach((h, i) => {
-      if (buttons[i]) {
-        const cost = getUpgradeCost(h.baseCost, h.mult, state.autoHelpers[h.id] || 0);
-        buttons[i].disabled = state.money < cost;
+    }
+
+    function isVipUser() {
+      return state.playerName.trim().toLowerCase() === "amit norany";
+    }
+
+    function getVipMultiplier() {
+      if (!isVipUser()) return 1;
+      let mult = 1;
+      if (state.vipX2) mult *= 2;
+      if (state.vipX5) mult *= 5;
+      return mult;
+    }
+
+    function totalOwnedFoods(s = state) {
+      return Object.values(s.owned || {}).reduce((acc, n) => acc + n, 0);
+    }
+
+    function getMichelinStars(s = state) {
+      if (s.totalEarned >= 500000) return 3;
+      if (s.totalEarned >= 50000) return 2;
+      if (s.totalEarned >= 5000) return 1;
+      return 0;
+    }
+
+    function getBaseCps() {
+      return FOODS.reduce((sum, food) => {
+        const count = state.owned[food.id] || 0;
+        return sum + count * food.cps;
+      }, 0);
+    }
+
+    function getCps() {
+      return Math.round(getBaseCps() * getVipMultiplier());
+    }
+
+    function getCpc() {
+      const bonusFromFoods = Math.floor(totalOwnedFoods() * 0.5);
+      return Math.max(1, Math.round((1 + bonusFromFoods) * getVipMultiplier()));
+    }
+
+    function getCurrentFoodCost(food) {
+      const count = state.owned[food.id] || 0;
+      return Math.round(food.cost * Math.pow(1.15, count));
+    }
+
+    function addMoney(amount) {
+      if (amount <= 0) return;
+      state.money += amount;
+      state.totalEarned += amount;
+      checkAchievements();
+    }
+
+    function checkAchievements() {
+      for (const ach of ACHIEVEMENTS) {
+        if (!state.unlockedAch[ach.id] && ach.check(state)) {
+          state.unlockedAch[ach.id] = true;
+          playTone(780, 0.14);
+          showToast(`🏆 הישג נפתח: ${ach.title}`);
+        }
       }
-    });
-  }
-}
+    }
 
-function updateUI() {
-  const activeFood = FOODS[state.selectedFoodIndex];
-  document.getElementById('foodEmoji').textContent = activeFood.emoji;
-  document.getElementById('foodNameDisplay').textContent = activeFood.name;
-  document.getElementById('foodTierDisplay').textContent =
-    `מאכל ${state.selectedFoodIndex + 1} מתוך ${FOODS.length} (שיא: ${state.highestFoodIndex + 1})`;
-  document.getElementById('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
+    function spawnFloatingText(text, x, y) {
+      const el = document.createElement("div");
+      el.className = "floating-gain";
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      els.clickStage.appendChild(el);
+      setTimeout(() => el.remove(), 860);
+    }
 
-  // רקע מתחלף לפי השיא
-  const themeIdx = Math.min(BG_THEMES.length - 1, Math.floor(state.highestFoodIndex / 24));
-  document.documentElement.style.setProperty('--bg1', BG_THEMES[themeIdx][0]);
-  document.documentElement.style.setProperty('--bg2', BG_THEMES[themeIdx][1]);
-
-  updateTopAndComboUI();
-  renderShop();
-}
-
-// ==========================================
-// 9. כפתור "חזרה לגזר" עם אישור כפול
-// ==========================================
-function startResetConfirm() {
-  closeModal('statsModal');
-  resetStep = 1;
-  document.getElementById('resetConfirmText').textContent =
-    'שלב 1 מתוך 2: האם אתה בטוח שברצונך לחזור לגזר ולאפס את הכסף, המאכלים והשדרוגים שלך?';
-  document.getElementById('resetConfirmYesBtn').textContent = 'כן, אני בטוח';
-  openModal('resetConfirmModal');
-}
-
-function advanceResetConfirm() {
-  if (resetStep === 1) {
-    resetStep = 2;
-    document.getElementById('resetConfirmText').textContent =
-      'שלב 2 מתוך 2 (אישור סופי): פעולה זו תאפס את ההתקדמות הנוכחית שלך ותחזיר אותך לגזר. להמשיך?';
-    document.getElementById('resetConfirmYesBtn').textContent = 'אפס הכל וחזור לגזר';
-  } else {
-    state.money = 0;
-    state.highestFoodIndex = 0;
-    state.selectedFoodIndex = 0;
-    state.clickUpgrades = {};
-    state.autoHelpers = {};
-    comboPoints = 0;
-    saveGame();
-    syncPlayerToFirebase();
-    closeModal('resetConfirmModal');
-    updateUI();
-  }
-}
-
-// ==========================================
-// 10. חיבור Firebase: אונליין, לוח מובילים וחברים
-// ==========================================
-function initFirebaseFeatures() {
-  if (!state.username) {
-    openModal('welcomeModal');
-    return;
-  }
-
-  // מונה שחקנים מחוברים אונליין בזמן אמת
-  const connectedRef = db.ref('.info/connected');
-  const myPresenceRef = db.ref('presence/' + state.playerId);
-
-  connectedRef.on('value', (snap) => {
-    if (snap.val() === true) {
-      myPresenceRef.onDisconnect().remove();
-      myPresenceRef.set({
-        username: state.username,
-        lastActive: firebase.database.ServerValue.TIMESTAMP
+    function spawnGoldenDish() {
+      if (document.querySelector(".golden-dish")) return;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "golden-dish";
+      btn.textContent = "✨ מנת זהב! אסוף";
+      btn.addEventListener("click", () => {
+        const reward = Math.max(25, Math.round((getCps() * 12 + getCpc() * 10)));
+        addMoney(reward);
+        playTone(880, 0.15);
+        vibrate(25);
+        showToast(`✨ מנת זהב העניקה ₪${reward.toLocaleString()}!`);
+        btn.remove();
+        render();
       });
+      els.clickStage.appendChild(btn);
+      setTimeout(() => { if (btn.isConnected) btn.remove(); }, 8000);
     }
-  });
 
-  db.ref('presence').on('value', (snap) => {
-    const count = snap.exists() ? snap.numChildren() : 1;
-    document.getElementById('onlineCount').textContent = count;
-  });
-
-  // האזנה לבקשות חברות נכנסות
-  db.ref(`users/${state.playerId}/friendRequests`).on('value', (snap) => {
-    const reqs = snap.val() || {};
-    const keys = Object.keys(reqs);
-    const badge = document.getElementById('friendReqBadge');
-    badge.style.display = keys.length > 0 ? 'flex' : 'none';
-    badge.textContent = keys.length;
-    document.getElementById('reqTabCount').textContent = keys.length;
-    renderFriendRequests(reqs);
-  });
-
-  // האזנה לרשימת החברים
-  db.ref(`users/${state.playerId}/friends`).on('value', (snap) => {
-    renderFriendsList(snap.val() || {});
-  });
-
-  // בדיקה אם נכנסו דרך קישור הזמנה (?addFriend=PLAYER_ID)
-  const params = new URLSearchParams(window.location.search);
-  const inviteId = params.get('addFriend');
-  if (inviteId && inviteId !== state.playerId) {
-    sendFriendRequestToId(inviteId);
-    window.history.replaceState({}, document.title, window.location.pathname);
-  }
-
-  setupInviteTools();
-  syncPlayerToFirebase();
-}
-
-async function registerUsername() {
-  const input = document.getElementById('usernameInput').value.trim();
-  const err = document.getElementById('usernameError');
-  if (input.length < 2) {
-    err.textContent = 'יש להזין שם באורך 2 תווים לפחות.';
-    return;
-  }
-
-  const lower = input.toLowerCase();
-  const snap = await db.ref('usernames/' + lower).once('value');
-  if (snap.exists() && snap.val() !== state.playerId) {
-    err.textContent = 'שם המשתמש הזה כבר תפוס, בחר שם אחר.';
-    return;
-  }
-
-  await db.ref('usernames/' + lower).set(state.playerId);
-  state.username = input;
-  saveGame();
-  closeModal('welcomeModal');
-  initFirebaseFeatures();
-}
-
-function syncPlayerToFirebase() {
-  if (!state.username) return;
-  db.ref('users/' + state.playerId).update({
-    username: state.username,
-    money: Math.floor(state.money),
-    highestFoodIndex: state.highestFoodIndex,
-    updatedAt: firebase.database.ServerValue.TIMESTAMP
-  });
-}
-
-// לוחות מובילים
-function switchLbTab(tab) {
-  currentLbTab = tab;
-  document.getElementById('lb-tab-money').classList.toggle('active', tab === 'money');
-  document.getElementById('lb-tab-food').classList.toggle('active', tab === 'food');
-  loadLeaderboard();
-}
-
-async function loadLeaderboard() {
-  const container = document.getElementById('leaderboardList');
-  container.innerHTML = '<div style="text-align:center; color:var(--muted);">טוען נתונים...</div>';
-
-  const snap = await db.ref('users').once('value');
-  const users = [];
-  snap.forEach(child => {
-    const val = child.val();
-    if (val && val.username) {
-      users.push({ id: child.key, ...val });
+    function buyFood(foodId) {
+      const food = FOODS.find(f => f.id === foodId);
+      if (!food) return;
+      const cost = getCurrentFoodCost(food);
+      if (state.money < cost) {
+        showToast("אין מספיק תקציב למנה הזו");
+        return;
+      }
+      state.money -= cost;
+      state.owned[foodId] = (state.owned[foodId] || 0) + 1;
+      playTone(620, 0.08);
+      vibrate(15);
+      checkAchievements();
+      saveState();
+      render();
     }
-  });
 
-  if (currentLbTab === 'money') {
-    users.sort((a, b) => (b.money || 0) - (a.money || 0));
-  } else {
-    users.sort((a, b) => (b.highestFoodIndex || 0) - (a.highestFoodIndex || 0) || (b.money || 0) - (a.money || 0));
-  }
+    function getFeaturedFood() {
+      const ownedIds = Object.entries(state.owned)
+        .filter(([, count]) => count > 0)
+        .map(([id]) => Number(id));
+      const highestId = ownedIds.length ? Math.max(...ownedIds) : 1;
+      return FOODS.find(f => f.id === highestId) || FOODS[0];
+    }
 
-  container.innerHTML = '';
-  users.slice(0, 20).forEach((u, index) => {
-    const f = FOODS[u.highestFoodIndex || 0];
-    const isMe = u.id === state.playerId;
-    const row = document.createElement('div');
-    row.className = 'stat-row';
-    if (isMe) row.style.border = '2px solid var(--accent)';
-    row.innerHTML = `
-      <span><strong>#${index + 1}</strong> ${u.username} ${isMe ? '(אתה)' : ''}</span>
-      <strong>${currentLbTab === 'money' ? formatNum(u.money || 0) + ' ₪' : f.emoji + ' ' + f.name}</strong>
-    `;
-    container.appendChild(row);
-  });
-}
+    function render() {
+      els.playerNameInput.value = state.playerName;
+      els.soundBtn.textContent = state.soundOn ? "🔊 צליל פעיל" : "🔇 צליל כבוי";
 
-// מערכת חברים (3 דרכים + אישור בקשות)
-function switchFrTab(tab) {
-  currentFrTab = tab;
-  ['list', 'add', 'req'].forEach(t => {
-    document.getElementById('fr-tab-' + t).classList.toggle('active', t === tab);
-  });
-  document.getElementById('frSectionList').style.display = tab === 'list' ? 'flex' : 'none';
-  document.getElementById('frSectionList').style.flexDirection = 'column';
-  document.getElementById('frSectionList').style.gap = '8px';
-  document.getElementById('frSectionAdd').style.display = tab === 'add' ? 'flex' : 'none';
-  document.getElementById('frSectionReq').style.display = tab === 'req' ? 'flex' : 'none';
-}
+      const vip = isVipUser();
+      els.vipPanel.classList.toggle("visible", vip);
+      els.mult2Btn.classList.toggle("btn-active", state.vipX2);
+      els.mult2Btn.textContent = state.vipX2 ? "מכפיל x2 (פעיל)" : "מכפיל x2 (כבוי)";
+      els.mult5Btn.classList.toggle("btn-active", state.vipX5);
+      els.mult5Btn.textContent = state.vipX5 ? "מכפיל x5 (פעיל)" : "מכפיל x5 (כבוי)";
 
-function setupInviteTools() {
-  const link = window.location.origin + window.location.pathname + '?addFriend=' + encodeURIComponent(state.playerId);
-  document.getElementById('inviteLinkInput').value = link;
-  document.getElementById('myQrImg').src =
-    'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(link);
-}
+      els.moneyStat.textContent = `₪${Math.floor(state.money).toLocaleString()}`;
+      els.cpsStat.textContent = `₪${getCps().toLocaleString()}/שנ׳`;
+      els.cpcStat.textContent = `₪${getCpc().toLocaleString()}`;
 
-function copyInviteLink() {
-  const inp = document.getElementById('inviteLinkInput');
-  inp.select();
-  navigator.clipboard?.writeText(inp.value);
-  alert('קישור ההזמנה הועתק!');
-}
+      const featured = getFeaturedFood();
+      els.mainFoodBtn.textContent = featured.emoji;
+      els.foodNameLabel.textContent = featured.name;
+      const stars = getMichelinStars();
+      els.michelinLabel.textContent = `${"⭐".repeat(stars) || "☆"} דירוג מישלן: ${stars} כוכבים`;
 
-async function sendFriendRequestByName() {
-  const name = document.getElementById('friendNameInput').value.trim().toLowerCase();
-  const msg = document.getElementById('friendAddMsg');
-  if (!name) return;
+      els.tabShopBtn.className = activeTab === "shop" ? "btn btn-primary" : "btn";
+      els.tabAchBtn.className = activeTab === "ach" ? "btn btn-primary" : "btn";
 
-  const snap = await db.ref('usernames/' + name).once('value');
-  if (!snap.exists()) {
-    msg.style.color = 'var(--red)';
-    msg.textContent = 'לא נמצא שחקן בשם הזה.';
-    return;
-  }
+      els.listContainer.innerHTML = "";
+      if (activeTab === "shop") {
+        const frag = document.createDocumentFragment();
+        for (const food of FOODS) {
+          const count = state.owned[food.id] || 0;
+          const cost = getCurrentFoodCost(food);
+          const canAfford = state.money >= cost;
+          const row = document.createElement("div");
+          row.className = "item-row";
+          row.innerHTML = `
+            <div class="item-info">
+              <div class="item-emoji">${food.emoji}</div>
+              <div>
+                <div class="item-title">${food.name} (${count})</div>
+                <div class="item-sub">+₪${food.cps.toLocaleString()}/שנ׳ ליחידה</div>
+              </div>
+            </div>
+            <button class="btn ${canAfford ? "btn-primary" : ""}" type="button" data-buy="${food.id}">
+              קנה (₪${cost.toLocaleString()})
+            </button>
+          `;
+          frag.appendChild(row);
+        }
+        els.listContainer.appendChild(frag);
+      } else {
+        const frag = document.createDocumentFragment();
+        for (const ach of ACHIEVEMENTS) {
+          const unlocked = Boolean(state.unlockedAch[ach.id]);
+          const row = document.createElement("div");
+          row.className = `item-row ${unlocked ? "achievement-unlocked" : ""}`;
+          row.innerHTML = `
+            <div class="item-info">
+              <div class="item-emoji">${unlocked ? "🏆" : "🔒"}</div>
+              <div>
+                <div class="item-title">${ach.title}</div>
+                <div class="item-sub">${ach.desc}</div>
+              </div>
+            </div>
+            <span style="font-size:0.85rem;font-weight:700;color:${unlocked ? "var(--success)" : "var(--muted)"}">
+              ${unlocked ? "הושג" : "נעול"}
+            </span>
+          `;
+          frag.appendChild(row);
+        }
+        els.listContainer.appendChild(frag);
+      }
+    }
 
-  const targetId = snap.val();
-  if (targetId === state.playerId) {
-    msg.style.color = 'var(--red)';
-    msg.textContent = 'אי אפשר להוסיף את עצמך.';
-    return;
-  }
+    els.mainFoodBtn.addEventListener("click", (e) => {
+      const gain = getCpc();
+      state.clicks += 1;
+      addMoney(gain);
+      playTone(460 + (state.clicks % 8) * 35, 0.05);
+      vibrate(10);
+      const rect = els.clickStage.getBoundingClientRect();
+      const x = e.clientX ? e.clientX - rect.left : rect.width / 2;
+      const y = e.clientY ? e.clientY - rect.top : rect.height / 2;
+      spawnFloatingText(`+₪${gain.toLocaleString()}`, x, y);
+      render();
+    });
 
-  await sendFriendRequestToId(targetId);
-  msg.style.color = 'var(--green)';
-  msg.textContent = 'בקשת החברות נשלחה בהצלחה!';
-  document.getElementById('friendNameInput').value = '';
-}
+    els.playerNameInput.addEventListener("input", (e) => {
+      state.playerName = e.target.value;
+      saveState();
+      render();
+    });
 
-async function sendFriendRequestToId(targetId) {
-  await db.ref(`users/${targetId}/friendRequests/${state.playerId}`).set({
-    username: state.username,
-    sentAt: firebase.database.ServerValue.TIMESTAMP
-  });
-}
+    els.soundBtn.addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      render();
+    });
 
-function renderFriendRequests(reqs) {
-  const box = document.getElementById('frSectionReq');
-  const ids = Object.keys(reqs);
-  if (ids.length === 0) {
-    box.innerHTML = '<div style="text-align:center; color:var(--muted);">אין בקשות חברות ממתינות.</div>';
-    return;
-  }
-  box.innerHTML = '';
-  ids.forEach(senderId => {
-    const req = reqs[senderId];
-    const row = document.createElement('div');
-    row.className = 'stat-row';
-    row.style.alignItems = 'center';
-    row.innerHTML = `
-      <span><strong>${req.username}</strong> רוצה להיות חבר שלך</span>
-      <div style="display:flex; gap:6px;">
-        <button class="buy-btn" style="min-width:auto; padding:6px 10px;" onclick="acceptFriend('${senderId}', '${req.username}')">אשר</button>
-        <button class="danger-btn" style="width:auto; padding:6px 10px;" onclick="declineFriend('${senderId}')">דחה</button>
-      </div>
-    `;
-    box.appendChild(row);
-  });
-}
+    els.resetBtn.addEventListener("click", () => {
+      const fresh = defaultState();
+      fresh.playerName = state.playerName;
+      Object.assign(state, fresh);
+      saveState();
+      render();
+      showToast("ההתקדמות אופסה");
+    });
 
-async function acceptFriend(senderId, senderName) {
-  await db.ref(`users/${state.playerId}/friends/${senderId}`).set(true);
-  await db.ref(`users/${senderId}/friends/${state.playerId}`).set(true);
-  await db.ref(`users/${state.playerId}/friendRequests/${senderId}`).remove();
-}
+    els.mult2Btn.addEventListener("click", () => {
+      state.vipX2 = !state.vipX2;
+      saveState();
+      render();
+    });
 
-async function declineFriend(senderId) {
-  await db.ref(`users/${state.playerId}/friendRequests/${senderId}`).remove();
-}
+    els.mult5Btn.addEventListener("click", () => {
+      state.vipX5 = !state.vipX5;
+      saveState();
+      render();
+    });
 
-async function renderFriendsList(friendsObj) {
-  const box = document.getElementById('frSectionList');
-  const ids = Object.keys(friendsObj);
-  if (ids.length === 0) {
-    box.innerHTML = '<div style="text-align:center; color:var(--muted);">עדיין אין לך חברים ברשימה. עבור ללשונית "הוסף חבר"!</div>';
-    return;
-  }
-  box.innerHTML = '';
-  for (const fid of ids) {
-    const snap = await db.ref('users/' + fid).once('value');
-    const data = snap.val();
-    if (!data) continue;
-    const f = FOODS[data.highestFoodIndex || 0];
-    const row = document.createElement('div');
-    row.className = 'stat-row';
-    row.innerHTML = `
-      <span><strong>${data.username}</strong> (${f.emoji} ${f.name})</span>
-      <strong>${formatNum(data.money || 0)} ₪</strong>
-    `;
-    box.appendChild(row);
-  }
-}
+    els.tabShopBtn.addEventListener("click", () => {
+      activeTab = "shop";
+      render();
+    });
 
-// ==========================================
-// 11. פתיחה וסגירה של חלונות
-// ==========================================
-function openModal(id) {
-  if (id === 'myFoodsModal') renderMyFoodsGrid();
-  if (id === 'leaderboardModal') loadLeaderboard();
-  if (id === 'statsModal') {
-    document.getElementById('statUsername').textContent = state.username || '-';
-    document.getElementById('statClicks').textContent = state.stats.totalClicks.toLocaleString('he-IL');
-    document.getElementById('statTotalEarned').textContent = formatNum(state.stats.totalEarned) + ' ₪';
-    document.getElementById('statMaxCombo').textContent = 'x' + state.stats.maxCombo.toFixed(1);
-    document.getElementById('statBonusCaught').textContent = state.stats.bonusCaught;
-    document.getElementById('statFoodsUnlocked').textContent = `${state.highestFoodIndex + 1} / ${FOODS.length}`;
-  }
-  document.getElementById(id).classList.add('open');
-}
+    els.tabAchBtn.addEventListener("click", () => {
+      activeTab = "ach";
+      render();
+    });
 
-function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
-}
+    els.listContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-buy]");
+      if (!btn) return;
+      buyFood(Number(btn.getAttribute("data-buy")));
+    });
 
-// אתחול המשחק
-updateUI();
-initFirebaseFeatures();
-</script>
+    // חסימת זום כפול במובייל
+    let lastTouchEnd = 0;
+    document.addEventListener("touchend", (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    setInterval(() => {
+      const cps = getCps();
+      if (cps > 0) {
+        addMoney(cps);
+        render();
+      }
+    }, 1000);
+
+    setInterval(() => {
+      if (Math.random() < 0.45) {
+        spawnGoldenDish();
+      }
+    }, 15000);
+
+    setInterval(saveState, 5000);
+
+    checkAchievements();
+    render();
+  </script>
 </body>
 </html>
