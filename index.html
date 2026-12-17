@@ -1,450 +1,545 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>קליקר האוכל</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>קליקר האוכל</title>
+<style>
+  :root {
+    --bg1: #fff8e7;
+    --bg2: #ffe4b5;
+    --accent: #ff7b00;
+    --accent-dark: #d95d00;
+    --card: rgba(255, 255, 255, 0.92);
+    --text: #2c1e16;
+    --muted: #6e5849;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
 
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #181412;
-      color: #fff8f0;
-    }
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  }
 
-    .container {
-      max-width: 900px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    transition: background 1.2s ease;
+  }
 
-    @media (max-width: 760px) {
-      .container {
-        grid-template-columns: 1fr;
-      }
-    }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--card);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    z-index: 10;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 
-    .panel {
-      background: #241e1b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
-      padding: 18px;
-    }
+  .money-box {
+    display: flex;
+    flex-direction: column;
+  }
 
-    .header-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+  .money-amount {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--accent-dark);
+  }
 
-    h1 {
-      margin: 0;
-      font-size: 1.5rem;
-    }
+  .cps-info {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
 
-    .player-input {
-      background: rgba(0, 0, 0, 0.3);
-      color: #fff8f0;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.92rem;
-    }
+  .online-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #ecfdf5;
+    color: #065f46;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: 1px solid #a7f3d0;
+  }
 
-    .vip-panel {
-      display: none;
-      margin-bottom: 16px;
-      padding: 12px;
-      border-radius: 10px;
-      background: rgba(255, 190, 85, 0.12);
-      border: 1px solid rgba(255, 190, 85, 0.45);
-    }
+  .online-dot {
+    width: 9px;
+    height: 9px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 1.5s infinite;
+  }
 
-    .vip-panel.active {
-      display: block;
-    }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.6; }
+  }
 
-    .vip-title {
-      font-weight: 700;
-      color: #ffbe55;
-      margin-bottom: 8px;
-      font-size: 0.92rem;
-    }
+  .top-actions {
+    display: flex;
+    gap: 6px;
+  }
 
-    .vip-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+  .icon-btn {
+    background: #fff;
+    border: 1px solid #e5d5c5;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 1rem;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s, background 0.2s;
+  }
 
-    .mult-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff8f0;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+  .icon-btn:active { transform: scale(0.92); }
 
-    .mult-btn.enabled {
-      background: #2ec4b6;
-      color: #091d1b;
-      border-color: #2ec4b6;
-    }
+  .badge-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--red);
+    color: #fff;
+    font-size: 0.65rem;
+    font-weight: bold;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
 
-    .stats {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
+  .main-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 16px;
+    min-height: 360px;
+  }
 
-    .stat-box {
-      background: rgba(0, 0, 0, 0.25);
-      padding: 10px 14px;
-      border-radius: 10px;
-      flex: 1;
-      min-width: 120px;
-    }
+  .food-header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
 
-    .stat-label {
-      font-size: 0.85rem;
-      color: #c8b8a8;
-    }
+  .food-tier {
+    font-size: 0.8rem;
+    background: rgba(255,255,255,0.7);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
 
-    .stat-val {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #ffbe55;
-      margin-top: 4px;
-    }
+  .food-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin: 4px 0 0;
+  }
 
-    .click-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 240px;
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 12px;
-      padding: 16px;
-    }
+  .combo-wrapper {
+    width: 220px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
 
-    .food-btn {
-      font-size: 5rem;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 12px;
-      transition: transform 0.08s ease;
-    }
+  .combo-label {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--accent-dark);
+    margin-bottom: 4px;
+    height: 20px;
+  }
 
-    .food-btn:active {
-      transform: scale(0.9);
-    }
+  .combo-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(0,0,0,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
 
-    .shop-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 420px;
-      overflow-y: auto;
-    }
+  .combo-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #f59e0b, #ef4444);
+    transition: width 0.08s linear;
+  }
 
-    .shop-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
+  .click-circle {
+    width: 265px;
+    height: 265px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, rgba(255,255,255,0.65));
+    border: 6px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 14px 35px rgba(0,0,0,0.14), inset 0 0 25px rgba(255, 165, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1);
+    touch-action: manipulation;
+  }
 
-    .item-title {
-      font-weight: 700;
-    }
+  .click-circle:active, .click-circle.pop {
+    transform: scale(0.94);
+  }
 
-    .item-sub {
-      font-size: 0.85rem;
-      color: #c8b8a8;
-    }
+  .food-emoji {
+    font-size: 125px;
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 12px rgba(0,0,0,0.15));
+    transition: transform 0.08s ease;
+  }
 
-    .buy-btn {
-      background: #ff9f1c;
-      color: #181412;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+  .click-circle.pop .food-emoji {
+    transform: scale(1.08) rotate(-3deg);
+  }
 
-    .buy-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+  .side-foods-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--accent-dark);
+    z-index: 5;
+  }
 
-    .top-actions {
-      margin-top: 14px;
-      display: flex;
-      justify-content: flex-end;
-    }
+  .bonus-meal {
+    position: fixed;
+    font-size: 46px;
+    cursor: pointer;
+    z-index: 50;
+    filter: drop-shadow(0 4px 10px rgba(255,140,0,0.6));
+    animation: floatWobble 1.2s infinite ease-in-out;
+  }
 
-    .reset-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff8f0;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      padding: 6px 12px;
-      cursor: pointer;
-    }
-  </style>
+  @keyframes floatWobble {
+    0%, 100% { transform: translateY(0) rotate(-6deg); }
+    50% { transform: translateY(-10px) rotate(6deg); }
+  }
+
+  .floating-num {
+    position: fixed;
+    pointer-events: none;
+    font-weight: 900;
+    font-size: 1.25rem;
+    color: var(--accent-dark);
+    text-shadow: 0 1px 3px rgba(255,255,255,0.9);
+    animation: floatUp 0.85s ease-out forwards;
+    z-index: 40;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-75px) scale(1.2); }
+  }
+
+  .shop-panel {
+    background: var(--card);
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+    padding: 12px;
+    max-height: 44vh;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+  }
+
+  .shop-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 9px 6px;
+    border: none;
+    border-radius: 12px;
+    background: #f1e6da;
+    color: var(--muted);
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .shop-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid #eee0d3;
+    border-radius: 14px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .item-icon {
+    font-size: 2rem;
+    width: 44px;
+    text-align: center;
+  }
+
+  .item-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+
+  .item-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .buy-btn {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    min-width: 92px;
+    text-align: center;
+  }
+
+  .buy-btn:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 440px;
+    max-height: 84vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid #eee;
+    font-weight: 900;
+    font-size: 1.1rem;
+  }
+
+  .close-btn {
+    background: #f3f4f6;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .foods-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .food-card {
+    border: 2px solid #eee;
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+    cursor: pointer;
+    background: #fafafa;
+  }
+
+  .food-card.selected {
+    border-color: var(--accent);
+    background: #fff7ed;
+  }
+
+  .food-card.locked {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .input-row input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    font-size: 0.95rem;
+  }
+
+  .primary-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .danger-btn {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .sub-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .sub-tab {
+    flex: 1;
+    padding: 7px;
+    border: 1px solid #ddd;
+    background: #f9fafb;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.82rem;
+  }
+
+  .sub-tab.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .qr-box {
+    text-align: center;
+    padding: 10px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px dashed #cbd5e1;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: #f8fafc;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+</style>
 </head>
 <body>
-  <div class="container">
-    <section class="panel">
-      <div class="header-row">
-        <h1>קליקר האוכל</h1>
-        <input id="playerNameInput" class="player-input" type="text" placeholder="שם שחקן" />
-      </div>
 
-      <div id="vipPanel" class="vip-panel">
-        <div class="vip-title">מכפילי כסף בלעדיים עבור Amit Norany</div>
-        <div class="vip-actions">
-          <button id="x2Btn" class="mult-btn" type="button">פי 2 (כבוי)</button>
-          <button id="x5Btn" class="mult-btn" type="button">פי 5 (כבוי)</button>
-        </div>
-      </div>
+  <div class="top-bar">
+    <div class="money-box">
+      <div class="money-amount" id="moneyDisplay">0 ₪</div>
+      <div class="cps-info" id="rateDisplay">לחיצה: 1 ₪ | אוטומטי: 0 ₪/שנ'</div>
+    </div>
 
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-label">תקציב</div>
-          <div id="money" class="stat-val">₪0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">לשנייה</div>
-          <div id="cps" class="stat-val">₪0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">ללחיצה</div>
-          <div id="cpc" class="stat-val">₪1</div>
-        </div>
-      </div>
+    <div class="online-badge" title="שחקנים מחוברים כעת">
+      <span class="online-dot"></span>
+      <span id="onlineCount">1</span> מחוברים
+    </div>
 
-      <div class="click-area">
-        <button id="foodBtn" class="food-btn" type="button">🍕</button>
-        <div>לחץ על המנה כדי להרוויח</div>
-      </div>
-
-      <div class="top-actions">
-        <button id="resetBtn" class="reset-btn" type="button">איפוס משחק</button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2 style="margin:0 0 12px;font-size:1.2rem;">חנות מנות</h2>
-      <div id="shopList" class="shop-list"></div>
-    </section>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="openModal('leaderboardModal')" title="לוח מובילים">🏆</button>
+      <button class="icon-btn" onclick="openModal('friendsModal')" title="חברים">
+        👥<span class="badge-dot" id="friendReqBadge">0</span>
+      </button>
+      <button class="icon-btn" onclick="openModal('statsModal')" title="סטטיסטיקות והגדרות">📊</button>
+      <button class="icon-btn" id="soundToggleBtn" onclick="toggleSound()" title="סאונד">🔊</button>
+    </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "food_clicker_basic_save";
-
-    const ITEMS = [
-      { id: "pizza", name: "פיצה", emoji: "🍕", baseCost: 15, cps: 1, cpc: 1 },
-      { id: "burger", name: "בורגר", emoji: "🍔", baseCost: 80, cps: 4, cpc: 2 },
-      { id: "sushi", name: "סושי", emoji: "🍣", baseCost: 350, cps: 14, cpc: 5 },
-      { id: "taco", name: "טאקו", emoji: "🌮", baseCost: 1200, cps: 45, cpc: 15 },
-      { id: "ramen", name: "ראמן", emoji: "🍜", baseCost: 5000, cps: 160, cpc: 50 },
-      { id: "steak", name: "סטייק", emoji: "🥩", baseCost: 20000, cps: 600, cpc: 180 }
-    ];
-
-    let state = {
-      playerName: "",
-      x2: false,
-      x5: false,
-      money: 0,
-      counts: {}
-    };
-
-    const playerNameInput = document.getElementById("playerNameInput");
-    const vipPanel = document.getElementById("vipPanel");
-    const x2Btn = document.getElementById("x2Btn");
-    const x5Btn = document.getElementById("x5Btn");
-    const moneyEl = document.getElementById("money");
-    const cpsEl = document.getElementById("cps");
-    const cpcEl = document.getElementById("cpc");
-    const foodBtn = document.getElementById("foodBtn");
-    const shopListEl = document.getElementById("shopList");
-    const resetBtn = document.getElementById("resetBtn");
-
-    function isAuthorizedUser() {
-      return state.playerName.trim().toLowerCase() === "amit norany";
-    }
-
-    function syncAuthorizedAccess() {
-      if (!isAuthorizedUser()) {
-        state.x2 = false;
-        state.x5 = false;
-      }
-    }
-
-    function getRewardMultiplier() {
-      if (!isAuthorizedUser()) return 1;
-      let mult = 1;
-      if (state.x2) mult *= 2;
-      if (state.x5) mult *= 5;
-      return mult;
-    }
-
-    function load() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          state.playerName = typeof parsed.playerName === "string" ? parsed.playerName : "";
-          state.x2 = Boolean(parsed.x2);
-          state.x5 = Boolean(parsed.x5);
-          state.money = Number(parsed.money) || 0;
-          state.counts = parsed.counts || {};
-          syncAuthorizedAccess();
-        }
-      } catch {}
-    }
-
-    function save() {
-      syncAuthorizedAccess();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch {}
-    }
-
-    function getCost(item) {
-      const count = state.counts[item.id] || 0;
-      return Math.round(item.baseCost * Math.pow(1.15, count));
-    }
-
-    function getCps() {
-      const baseCps = ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cps, 0);
-      return baseCps * getRewardMultiplier();
-    }
-
-    function getCpc() {
-      const baseCpc = 1 + ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cpc, 0);
-      return baseCpc * getRewardMultiplier();
-    }
-
-    function render() {
-      syncAuthorizedAccess();
-      const canUseMultipliers = isAuthorizedUser();
-
-      playerNameInput.value = state.playerName;
-      vipPanel.classList.toggle("active", canUseMultipliers);
-
-      x2Btn.classList.toggle("enabled", canUseMultipliers && state.x2);
-      x2Btn.textContent = state.x2 ? "פי 2 (פעיל)" : "פי 2 (כבוי)";
-
-      x5Btn.classList.toggle("enabled", canUseMultipliers && state.x5);
-      x5Btn.textContent = state.x5 ? "פי 5 (פעיל)" : "פי 5 (כבוי)";
-
-      moneyEl.textContent = `₪${Math.floor(state.money).toLocaleString()}`;
-      cpsEl.textContent = `₪${getCps().toLocaleString()}`;
-      cpcEl.textContent = `₪${getCpc().toLocaleString()}`;
-
-      shopListEl.innerHTML = "";
-      for (const item of ITEMS) {
-        const count = state.counts[item.id] || 0;
-        const cost = getCost(item);
-        const row = document.createElement("div");
-        row.className = "shop-item";
-        row.innerHTML = `
-          <div>
-            <div class="item-title">${item.emoji} ${item.name} (${count})</div>
-            <div class="item-sub">+₪${item.cps}/שנ׳ | +₪${item.cpc}/לחיצה</div>
-          </div>
-          <button class="buy-btn" type="button" data-id="${item.id}" ${state.money < cost ? "disabled" : ""}>
-            קנה (₪${cost.toLocaleString()})
-          </button>
-        `;
-        shopListEl.appendChild(row);
-      }
-    }
-
-    playerNameInput.addEventListener("input", (e) => {
-      state.playerName = e.target.value;
-      syncAuthorizedAccess();
-      save();
-      render();
-    });
-
-    x2Btn.addEventListener("click", () => {
-      if (!isAuthorizedUser()) return;
-      state.x2 = !state.x2;
-      save();
-      render();
-    });
-
-    x5Btn.addEventListener("click", () => {
-      if (!isAuthorizedUser()) return;
-      state.x5 = !state.x5;
-      save();
-      render();
-    });
-
-    foodBtn.addEventListener("click", () => {
-      state.money += getCpc();
-      save();
-      render();
-    });
-
-    shopListEl.addEventListener("click", (e) => {
-      const btn = e.target.closest(".buy-btn");
-      if (!btn) return;
-      const item = ITEMS.find((i) => i.id === btn.dataset.id);
-      if (!item) return;
-      const cost = getCost(item);
-      if (state.money < cost) return;
-      state.money -= cost;
-      state.counts[item.id] = (state.counts[item.id] || 0) + 1;
-      save();
-      render();
-    });
-
-    resetBtn.addEventListener("click", () => {
-      state = {
-        playerName: state.playerName,
-        x2: false,
-        x5: false,
-        money: 0,
-        counts: {}
-      };
-      save();
-      render();
-    });
-
-    setInterval(() => {
-      const cps = getCps();
-      if (cps > 0) {
-        state.money += cps;
-        save();
-        render();
-      }
-    }, 1000);
-
-    load();
-    render();
-  </script>
-</body>
-</html>
+  <div class="main-stage">
+    <button class="side-foods-btn" onclick="openModal('my
