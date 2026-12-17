@@ -38,9 +38,69 @@
       padding: 18px;
     }
 
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
     h1 {
-      margin: 0 0 12px;
+      margin: 0;
       font-size: 1.5rem;
+    }
+
+    .player-input {
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff8f0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.92rem;
+    }
+
+    .vip-panel {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255, 190, 85, 0.12);
+      border: 1px solid rgba(255, 190, 85, 0.45);
+    }
+
+    .vip-panel.active {
+      display: block;
+    }
+
+    .vip-title {
+      font-weight: 700;
+      color: #ffbe55;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+    }
+
+    .vip-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mult-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mult-btn.enabled {
+      background: #2ec4b6;
+      color: #091d1b;
+      border-color: #2ec4b6;
     }
 
     .stats {
@@ -155,7 +215,19 @@
 <body>
   <div class="container">
     <section class="panel">
-      <h1>קליקר האוכל</h1>
+      <div class="header-row">
+        <h1>קליקר האוכל</h1>
+        <input id="playerNameInput" class="player-input" type="text" placeholder="שם שחקן" />
+      </div>
+
+      <div id="vipPanel" class="vip-panel">
+        <div class="vip-title">מכפילי כסף בלעדיים עבור Amit Norany</div>
+        <div class="vip-actions">
+          <button id="x2Btn" class="mult-btn" type="button">פי 2 (כבוי)</button>
+          <button id="x5Btn" class="mult-btn" type="button">פי 5 (כבוי)</button>
+        </div>
+      </div>
+
       <div class="stats">
         <div class="stat-box">
           <div class="stat-label">תקציב</div>
@@ -200,10 +272,17 @@
     ];
 
     let state = {
+      playerName: "",
+      x2: false,
+      x5: false,
       money: 0,
       counts: {}
     };
 
+    const playerNameInput = document.getElementById("playerNameInput");
+    const vipPanel = document.getElementById("vipPanel");
+    const x2Btn = document.getElementById("x2Btn");
+    const x5Btn = document.getElementById("x5Btn");
     const moneyEl = document.getElementById("money");
     const cpsEl = document.getElementById("cps");
     const cpcEl = document.getElementById("cpc");
@@ -211,18 +290,42 @@
     const shopListEl = document.getElementById("shopList");
     const resetBtn = document.getElementById("resetBtn");
 
+    function isAuthorizedUser() {
+      return state.playerName.trim().toLowerCase() === "amit norany";
+    }
+
+    function syncAuthorizedAccess() {
+      if (!isAuthorizedUser()) {
+        state.x2 = false;
+        state.x5 = false;
+      }
+    }
+
+    function getRewardMultiplier() {
+      if (!isAuthorizedUser()) return 1;
+      let mult = 1;
+      if (state.x2) mult *= 2;
+      if (state.x5) mult *= 5;
+      return mult;
+    }
+
     function load() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          state.playerName = typeof parsed.playerName === "string" ? parsed.playerName : "";
+          state.x2 = Boolean(parsed.x2);
+          state.x5 = Boolean(parsed.x5);
           state.money = Number(parsed.money) || 0;
           state.counts = parsed.counts || {};
+          syncAuthorizedAccess();
         }
       } catch {}
     }
 
     function save() {
+      syncAuthorizedAccess();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
@@ -234,14 +337,28 @@
     }
 
     function getCps() {
-      return ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cps, 0);
+      const baseCps = ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cps, 0);
+      return baseCps * getRewardMultiplier();
     }
 
     function getCpc() {
-      return 1 + ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cpc, 0);
+      const baseCpc = 1 + ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cpc, 0);
+      return baseCpc * getRewardMultiplier();
     }
 
     function render() {
+      syncAuthorizedAccess();
+      const canUseMultipliers = isAuthorizedUser();
+
+      playerNameInput.value = state.playerName;
+      vipPanel.classList.toggle("active", canUseMultipliers);
+
+      x2Btn.classList.toggle("enabled", canUseMultipliers && state.x2);
+      x2Btn.textContent = state.x2 ? "פי 2 (פעיל)" : "פי 2 (כבוי)";
+
+      x5Btn.classList.toggle("enabled", canUseMultipliers && state.x5);
+      x5Btn.textContent = state.x5 ? "פי 5 (פעיל)" : "פי 5 (כבוי)";
+
       moneyEl.textContent = `₪${Math.floor(state.money).toLocaleString()}`;
       cpsEl.textContent = `₪${getCps().toLocaleString()}`;
       cpcEl.textContent = `₪${getCpc().toLocaleString()}`;
@@ -265,6 +382,27 @@
       }
     }
 
+    playerNameInput.addEventListener("input", (e) => {
+      state.playerName = e.target.value;
+      syncAuthorizedAccess();
+      save();
+      render();
+    });
+
+    x2Btn.addEventListener("click", () => {
+      if (!isAuthorizedUser()) return;
+      state.x2 = !state.x2;
+      save();
+      render();
+    });
+
+    x5Btn.addEventListener("click", () => {
+      if (!isAuthorizedUser()) return;
+      state.x5 = !state.x5;
+      save();
+      render();
+    });
+
     foodBtn.addEventListener("click", () => {
       state.money += getCpc();
       save();
@@ -285,7 +423,13 @@
     });
 
     resetBtn.addEventListener("click", () => {
-      state = { money: 0, counts: {} };
+      state = {
+        playerName: state.playerName,
+        x2: false,
+        x5: false,
+        money: 0,
+        counts: {}
+      };
       save();
       render();
     });
