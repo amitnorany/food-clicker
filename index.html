@@ -2,791 +2,304 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>קליקר האוכל - גרסה משופרת</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>קליקר האוכל</title>
   <style>
-    :root {
-      --bg: #140f0c;
-      --panel: #211813;
-      --panel-2: #2c2019;
-      --accent: #ff9f1c;
-      --accent-2: #ffbf69;
-      --gold: #ffd166;
-      --text: #fff8f0;
-      --muted: #cbb8a8;
-      --success: #2ec4b6;
-      --border: rgba(255, 255, 255, 0.1);
-    }
-
     * {
       box-sizing: border-box;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
-    html, body {
+    body {
       margin: 0;
-      padding: 0;
-      background: radial-gradient(circle at top, #2b1d14 0%, var(--bg) 70%);
-      color: var(--text);
+      padding: 20px;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
+      background: #181412;
+      color: #fff8f0;
     }
 
-    .app {
-      max-width: 1180px;
+    .container {
+      max-width: 900px;
       margin: 0 auto;
-      padding: 16px;
       display: grid;
-      grid-template-columns: 1.05fr 1fr;
-      gap: 16px;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
 
-    @media (max-width: 860px) {
-      .app {
+    @media (max-width: 760px) {
+      .container {
         grid-template-columns: 1fr;
       }
     }
 
-    .card {
-      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.35rem;
-    }
-
-    .controls-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    input, button {
-      font-family: inherit;
-    }
-
-    .player-input {
-      background: rgba(0, 0, 0, 0.3);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .player-input:focus {
-      border-color: var(--accent);
-    }
-
-    .btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.9rem;
-      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.96);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #1a110a;
-      border: none;
-    }
-
-    .btn-active {
-      background: var(--success);
-      color: #091d1b;
-      border-color: var(--success);
-    }
-
-    .vip-box {
-      display: none;
-      margin-bottom: 14px;
-      padding: 12px;
+    .panel {
+      background: #241e1b;
+      border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 14px;
-      background: linear-gradient(90deg, rgba(255, 209, 102, 0.18), rgba(255, 159, 28, 0.14));
-      border: 1px solid rgba(255, 209, 102, 0.45);
+      padding: 18px;
     }
 
-    .vip-box.visible {
-      display: block;
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.5rem;
     }
 
-    .vip-title {
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-    }
-
-    .vip-buttons {
+    .stats {
       display: flex;
-      gap: 10px;
+      gap: 16px;
+      margin-bottom: 20px;
       flex-wrap: wrap;
     }
 
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .stat {
+    .stat-box {
       background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
+      padding: 10px 14px;
+      border-radius: 10px;
+      flex: 1;
+      min-width: 120px;
     }
 
     .stat-label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
+      font-size: 0.85rem;
+      color: #c8b8a8;
     }
 
-    .stat-value {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--gold);
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffbe55;
+      margin-top: 4px;
     }
 
-    .click-stage {
-      position: relative;
+    .click-area {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 280px;
-      border-radius: 16px;
-      background: radial-gradient(circle, rgba(255, 159, 28, 0.14) 0%, rgba(0, 0, 0, 0.25) 75%);
-      border: 1px dashed rgba(255, 255, 255, 0.15);
-      padding: 20px;
-      overflow: hidden;
+      min-height: 240px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 16px;
     }
 
     .food-btn {
-      font-size: 5.5rem;
-      line-height: 1;
-      background: radial-gradient(circle, rgba(255, 209, 102, 0.22), transparent 70%);
+      font-size: 5rem;
+      background: none;
       border: none;
       cursor: pointer;
-      padding: 18px;
-      border-radius: 50%;
+      padding: 12px;
       transition: transform 0.08s ease;
-      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
     }
 
     .food-btn:active {
       transform: scale(0.9);
     }
 
-    .food-name {
-      margin-top: 10px;
-      font-weight: 700;
-      font-size: 1.1rem;
-    }
-
-    .michelin {
-      margin-top: 4px;
-      color: var(--gold);
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .floating-gain {
-      position: absolute;
-      pointer-events: none;
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: var(--gold);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
-      animation: floatUp 0.85s ease-out forwards;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.95); }
-      100% { opacity: 0; transform: translateY(-65px) scale(1.12); }
-    }
-
-    .golden-dish {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      background: linear-gradient(135deg, #ffe066, #f59f00);
-      color: #1d1204;
-      border: none;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(255, 209, 102, 0.45);
-      animation: pulseGold 1s infinite alternate;
-      z-index: 5;
-    }
-
-    @keyframes pulseGold {
-      from { transform: scale(1); }
-      to { transform: scale(1.07); }
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .list-box {
-      max-height: 460px;
-      overflow-y: auto;
+    .shop-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding-left: 4px;
+      gap: 10px;
+      max-height: 420px;
+      overflow-y: auto;
     }
 
-    .item-row {
+    .shop-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border);
-      border-radius: 12px;
       padding: 10px 12px;
-    }
-
-    .item-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .item-emoji {
-      font-size: 1.7rem;
+      border-radius: 10px;
     }
 
     .item-title {
       font-weight: 700;
-      font-size: 0.95rem;
     }
 
     .item-sub {
-      font-size: 0.8rem;
-      color: var(--muted);
+      font-size: 0.85rem;
+      color: #c8b8a8;
     }
 
-    .achievement-unlocked {
-      border-color: rgba(46, 196, 182, 0.55);
-      background: rgba(46, 196, 182, 0.12);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1b2832;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 10px 18px;
-      border-radius: 12px;
+    .buy-btn {
+      background: #ff9f1c;
+      color: #181412;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
       font-weight: 700;
-      font-size: 0.92rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      z-index: 99;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+      cursor: pointer;
     }
 
-    .toast.show {
-      opacity: 1;
+    .buy-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .top-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .reset-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff8f0;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <section class="card">
-      <div class="top-bar">
-        <div class="brand">
-          <span style="font-size:1.7rem">🍽️</span>
-          <h1>קליקר האוכל</h1>
+  <div class="container">
+    <section class="panel">
+      <h1>קליקר האוכל</h1>
+      <div class="stats">
+        <div class="stat-box">
+          <div class="stat-label">תקציב</div>
+          <div id="money" class="stat-val">₪0</div>
         </div>
-        <div class="controls-row">
-          <input id="playerNameInput" class="player-input" type="text" placeholder="שם שף (למשל Amit Norany)" />
-          <button id="soundBtn" class="btn" type="button">🔊 צליל פעיל</button>
-          <button id="resetBtn" class="btn" type="button">איפוס</button>
+        <div class="stat-box">
+          <div class="stat-label">לשנייה</div>
+          <div id="cps" class="stat-val">₪0</div>
         </div>
-      </div>
-
-      <div id="vipPanel" class="vip-box">
-        <div class="vip-title">👑 פאנל בונוסים בלעדי עבור Amit Norany</div>
-        <div class="vip-buttons">
-          <button id="mult2Btn" class="btn" type="button">מכפיל x2 (כבוי)</button>
-          <button id="mult5Btn" class="btn" type="button">מכפיל x5 (כבוי)</button>
+        <div class="stat-box">
+          <div class="stat-label">ללחיצה</div>
+          <div id="cpc" class="stat-val">₪1</div>
         </div>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat">
-          <div class="stat-label">תקציב נוכחי</div>
-          <div id="moneyStat" class="stat-value">₪0</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">הכנסה לשנייה</div>
-          <div id="cpsStat" class="stat-value">₪0/שנ׳</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">כוח לחיצה</div>
-          <div id="cpcStat" class="stat-value">₪1</div>
-        </div>
+      <div class="click-area">
+        <button id="foodBtn" class="food-btn" type="button">🍕</button>
+        <div>לחץ על המנה כדי להרוויח</div>
       </div>
 
-      <div id="clickStage" class="click-stage">
-        <button id="mainFoodBtn" class="food-btn" type="button" aria-label="לחץ להכנת מנה">🍕</button>
-        <div id="foodNameLabel" class="food-name">פיצה מרגריטה</div>
-        <div id="michelinLabel" class="michelin">⭐ דירוג מישלן: 0 כוכבים</div>
+      <div class="top-actions">
+        <button id="resetBtn" class="reset-btn" type="button">איפוס משחק</button>
       </div>
     </section>
 
-    <section class="card">
-      <div class="tabs">
-        <button id="tabShopBtn" class="btn btn-primary" type="button">🛒 מטבח ומנות (140)</button>
-        <button id="tabAchBtn" class="btn" type="button">🏆 הישגים</button>
-      </div>
-      <div id="listContainer" class="list-box"></div>
+    <section class="panel">
+      <h2 style="margin:0 0 12px;font-size:1.2rem;">חנות מנות</h2>
+      <div id="shopList" class="shop-list"></div>
     </section>
   </div>
 
-  <div id="toast" class="toast"></div>
-
   <script>
-    const SAVE_KEY = "food_clicker_save_v2";
-    const EMOJIS = ["🍕","🍔","🍣","🌮","🍜","🥐","🍩","🥞","🥟","🍤","🥗","🥩","🍛","🍦","🧁","🥨","🧇","🍲","🥘","🍱"];
-    const DISH_ADJECTIVES = ["קלאסי","חריף","מעושן","טרי","זהוב","מלכותי","אומנותי","ביתי","אקזוטי","פריסאי","יפני","איטלקי","מקסיקני","ים-תיכוני","סודי"];
-    const DISH_BASES = ["פיצה","בורגר","סושי","טאקו","ראמן","קרואסון","דונאט","פנקייק","דים סאם","שרימפס","סלט","סטייק","קארי","גלידה","קאפקייק","פרעצל","וופל","מרק","פאייה","בנטו"];
+    const STORAGE_KEY = "food_clicker_basic_save";
 
-    const FOODS = Array.from({ length: 140 }, (_, i) => {
-      const idx = i + 1;
-      const emoji = EMOJIS[i % EMOJIS.length];
-      const adj = DISH_ADJECTIVES[i % DISH_ADJECTIVES.length];
-      const base = DISH_BASES[Math.floor(i / DISH_ADJECTIVES.length) % DISH_BASES.length];
-      const baseCost = Math.round(15 * Math.pow(1.13, i));
-      const baseCps = Math.max(1, Math.round(1.2 * Math.pow(1.115, i)));
-      return {
-        id: idx,
-        name: `${base} ${adj} #${idx}`,
-        emoji,
-        cost: baseCost,
-        cps: baseCps
-      };
-    });
-
-    const ACHIEVEMENTS = [
-      { id: "c10", title: "טבח מתחיל", desc: "בצע 10 לחיצות על המנה", check: s => s.clicks >= 10 },
-      { id: "c100", title: "שף בפעולה", desc: "בצע 100 לחיצות על המנה", check: s => s.clicks >= 100 },
-      { id: "m1000", title: "קופה רושמת", desc: "צבור סך הכול ₪1,000", check: s => s.totalEarned >= 1000 },
-      { id: "m100000", title: "אימפריית אוכל", desc: "צבור סך הכול ₪100,000", check: s => s.totalEarned >= 100000 },
-      { id: "f10", title: "תפריט מגוון", desc: "החזק לפחות 10 מנות בסך הכול", check: s => totalOwnedFoods(s) >= 10 },
-      { id: "star1", title: "כוכב מישלן ראשון", desc: "הגע לדירוג כוכב מישלן 1", check: s => getMichelinStars(s) >= 1 },
-      { id: "star3", title: "שלושה כוכבי מישלן", desc: "הגע לדירוג 3 כוכבי מישלן", check: s => getMichelinStars(s) >= 3 }
+    const ITEMS = [
+      { id: "pizza", name: "פיצה", emoji: "🍕", baseCost: 15, cps: 1, cpc: 1 },
+      { id: "burger", name: "בורגר", emoji: "🍔", baseCost: 80, cps: 4, cpc: 2 },
+      { id: "sushi", name: "סושי", emoji: "🍣", baseCost: 350, cps: 14, cpc: 5 },
+      { id: "taco", name: "טאקו", emoji: "🌮", baseCost: 1200, cps: 45, cpc: 15 },
+      { id: "ramen", name: "ראמן", emoji: "🍜", baseCost: 5000, cps: 160, cpc: 50 },
+      { id: "steak", name: "סטייק", emoji: "🥩", baseCost: 20000, cps: 600, cpc: 180 }
     ];
 
-    const state = loadState();
-    let activeTab = "shop";
-    let audioCtx = null;
-
-    const els = {
-      playerNameInput: document.getElementById("playerNameInput"),
-      soundBtn: document.getElementById("soundBtn"),
-      resetBtn: document.getElementById("resetBtn"),
-      vipPanel: document.getElementById("vipPanel"),
-      mult2Btn: document.getElementById("mult2Btn"),
-      mult5Btn: document.getElementById("mult5Btn"),
-      moneyStat: document.getElementById("moneyStat"),
-      cpsStat: document.getElementById("cpsStat"),
-      cpcStat: document.getElementById("cpcStat"),
-      clickStage: document.getElementById("clickStage"),
-      mainFoodBtn: document.getElementById("mainFoodBtn"),
-      foodNameLabel: document.getElementById("foodNameLabel"),
-      michelinLabel: document.getElementById("michelinLabel"),
-      tabShopBtn: document.getElementById("tabShopBtn"),
-      tabAchBtn: document.getElementById("tabAchBtn"),
-      listContainer: document.getElementById("listContainer"),
-      toast: document.getElementById("toast")
+    let state = {
+      money: 0,
+      counts: {}
     };
 
-    function defaultState() {
-      return {
-        playerName: "Amit Norany",
-        money: 0,
-        totalEarned: 0,
-        clicks: 0,
-        soundOn: true,
-        vipX2: false,
-        vipX5: false,
-        owned: {},
-        unlockedAch: {}
-      };
-    }
+    const moneyEl = document.getElementById("money");
+    const cpsEl = document.getElementById("cps");
+    const cpcEl = document.getElementById("cpc");
+    const foodBtn = document.getElementById("foodBtn");
+    const shopListEl = document.getElementById("shopList");
+    const resetBtn = document.getElementById("resetBtn");
 
-    function loadState() {
+    function load() {
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return defaultState();
-        return { ...defaultState(), ...JSON.parse(raw) };
-      } catch {
-        return defaultState();
-      }
-    }
-
-    function saveState() {
-      try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.money = Number(parsed.money) || 0;
+          state.counts = parsed.counts || {};
+        }
       } catch {}
     }
 
-    function showToast(msg) {
-      els.toast.textContent = msg;
-      els.toast.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2200);
-    }
-
-    function playTone(freq = 520, duration = 0.06) {
-      if (!state.soundOn) return;
+    function save() {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {}
     }
 
-    function vibrate(ms = 12) {
-      if (navigator.vibrate) {
-        try { navigator.vibrate(ms); } catch {}
-      }
-    }
-
-    function isVipUser() {
-      return state.playerName.trim().toLowerCase() === "amit norany";
-    }
-
-    function getVipMultiplier() {
-      if (!isVipUser()) return 1;
-      let mult = 1;
-      if (state.vipX2) mult *= 2;
-      if (state.vipX5) mult *= 5;
-      return mult;
-    }
-
-    function totalOwnedFoods(s = state) {
-      return Object.values(s.owned || {}).reduce((acc, n) => acc + n, 0);
-    }
-
-    function getMichelinStars(s = state) {
-      if (s.totalEarned >= 500000) return 3;
-      if (s.totalEarned >= 50000) return 2;
-      if (s.totalEarned >= 5000) return 1;
-      return 0;
-    }
-
-    function getBaseCps() {
-      return FOODS.reduce((sum, food) => {
-        const count = state.owned[food.id] || 0;
-        return sum + count * food.cps;
-      }, 0);
+    function getCost(item) {
+      const count = state.counts[item.id] || 0;
+      return Math.round(item.baseCost * Math.pow(1.15, count));
     }
 
     function getCps() {
-      return Math.round(getBaseCps() * getVipMultiplier());
+      return ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cps, 0);
     }
 
     function getCpc() {
-      const bonusFromFoods = Math.floor(totalOwnedFoods() * 0.5);
-      return Math.max(1, Math.round((1 + bonusFromFoods) * getVipMultiplier()));
-    }
-
-    function getCurrentFoodCost(food) {
-      const count = state.owned[food.id] || 0;
-      return Math.round(food.cost * Math.pow(1.15, count));
-    }
-
-    function addMoney(amount) {
-      if (amount <= 0) return;
-      state.money += amount;
-      state.totalEarned += amount;
-      checkAchievements();
-    }
-
-    function checkAchievements() {
-      for (const ach of ACHIEVEMENTS) {
-        if (!state.unlockedAch[ach.id] && ach.check(state)) {
-          state.unlockedAch[ach.id] = true;
-          playTone(780, 0.14);
-          showToast(`🏆 הישג נפתח: ${ach.title}`);
-        }
-      }
-    }
-
-    function spawnFloatingText(text, x, y) {
-      const el = document.createElement("div");
-      el.className = "floating-gain";
-      el.textContent = text;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      els.clickStage.appendChild(el);
-      setTimeout(() => el.remove(), 860);
-    }
-
-    function spawnGoldenDish() {
-      if (document.querySelector(".golden-dish")) return;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "golden-dish";
-      btn.textContent = "✨ מנת זהב! אסוף";
-      btn.addEventListener("click", () => {
-        const reward = Math.max(25, Math.round((getCps() * 12 + getCpc() * 10)));
-        addMoney(reward);
-        playTone(880, 0.15);
-        vibrate(25);
-        showToast(`✨ מנת זהב העניקה ₪${reward.toLocaleString()}!`);
-        btn.remove();
-        render();
-      });
-      els.clickStage.appendChild(btn);
-      setTimeout(() => { if (btn.isConnected) btn.remove(); }, 8000);
-    }
-
-    function buyFood(foodId) {
-      const food = FOODS.find(f => f.id === foodId);
-      if (!food) return;
-      const cost = getCurrentFoodCost(food);
-      if (state.money < cost) {
-        showToast("אין מספיק תקציב למנה הזו");
-        return;
-      }
-      state.money -= cost;
-      state.owned[foodId] = (state.owned[foodId] || 0) + 1;
-      playTone(620, 0.08);
-      vibrate(15);
-      checkAchievements();
-      saveState();
-      render();
-    }
-
-    function getFeaturedFood() {
-      const ownedIds = Object.entries(state.owned)
-        .filter(([, count]) => count > 0)
-        .map(([id]) => Number(id));
-      const highestId = ownedIds.length ? Math.max(...ownedIds) : 1;
-      return FOODS.find(f => f.id === highestId) || FOODS[0];
+      return 1 + ITEMS.reduce((sum, item) => sum + (state.counts[item.id] || 0) * item.cpc, 0);
     }
 
     function render() {
-      els.playerNameInput.value = state.playerName;
-      els.soundBtn.textContent = state.soundOn ? "🔊 צליל פעיל" : "🔇 צליל כבוי";
+      moneyEl.textContent = `₪${Math.floor(state.money).toLocaleString()}`;
+      cpsEl.textContent = `₪${getCps().toLocaleString()}`;
+      cpcEl.textContent = `₪${getCpc().toLocaleString()}`;
 
-      const vip = isVipUser();
-      els.vipPanel.classList.toggle("visible", vip);
-      els.mult2Btn.classList.toggle("btn-active", state.vipX2);
-      els.mult2Btn.textContent = state.vipX2 ? "מכפיל x2 (פעיל)" : "מכפיל x2 (כבוי)";
-      els.mult5Btn.classList.toggle("btn-active", state.vipX5);
-      els.mult5Btn.textContent = state.vipX5 ? "מכפיל x5 (פעיל)" : "מכפיל x5 (כבוי)";
-
-      els.moneyStat.textContent = `₪${Math.floor(state.money).toLocaleString()}`;
-      els.cpsStat.textContent = `₪${getCps().toLocaleString()}/שנ׳`;
-      els.cpcStat.textContent = `₪${getCpc().toLocaleString()}`;
-
-      const featured = getFeaturedFood();
-      els.mainFoodBtn.textContent = featured.emoji;
-      els.foodNameLabel.textContent = featured.name;
-      const stars = getMichelinStars();
-      els.michelinLabel.textContent = `${"⭐".repeat(stars) || "☆"} דירוג מישלן: ${stars} כוכבים`;
-
-      els.tabShopBtn.className = activeTab === "shop" ? "btn btn-primary" : "btn";
-      els.tabAchBtn.className = activeTab === "ach" ? "btn btn-primary" : "btn";
-
-      els.listContainer.innerHTML = "";
-      if (activeTab === "shop") {
-        const frag = document.createDocumentFragment();
-        for (const food of FOODS) {
-          const count = state.owned[food.id] || 0;
-          const cost = getCurrentFoodCost(food);
-          const canAfford = state.money >= cost;
-          const row = document.createElement("div");
-          row.className = "item-row";
-          row.innerHTML = `
-            <div class="item-info">
-              <div class="item-emoji">${food.emoji}</div>
-              <div>
-                <div class="item-title">${food.name} (${count})</div>
-                <div class="item-sub">+₪${food.cps.toLocaleString()}/שנ׳ ליחידה</div>
-              </div>
-            </div>
-            <button class="btn ${canAfford ? "btn-primary" : ""}" type="button" data-buy="${food.id}">
-              קנה (₪${cost.toLocaleString()})
-            </button>
-          `;
-          frag.appendChild(row);
-        }
-        els.listContainer.appendChild(frag);
-      } else {
-        const frag = document.createDocumentFragment();
-        for (const ach of ACHIEVEMENTS) {
-          const unlocked = Boolean(state.unlockedAch[ach.id]);
-          const row = document.createElement("div");
-          row.className = `item-row ${unlocked ? "achievement-unlocked" : ""}`;
-          row.innerHTML = `
-            <div class="item-info">
-              <div class="item-emoji">${unlocked ? "🏆" : "🔒"}</div>
-              <div>
-                <div class="item-title">${ach.title}</div>
-                <div class="item-sub">${ach.desc}</div>
-              </div>
-            </div>
-            <span style="font-size:0.85rem;font-weight:700;color:${unlocked ? "var(--success)" : "var(--muted)"}">
-              ${unlocked ? "הושג" : "נעול"}
-            </span>
-          `;
-          frag.appendChild(row);
-        }
-        els.listContainer.appendChild(frag);
+      shopListEl.innerHTML = "";
+      for (const item of ITEMS) {
+        const count = state.counts[item.id] || 0;
+        const cost = getCost(item);
+        const row = document.createElement("div");
+        row.className = "shop-item";
+        row.innerHTML = `
+          <div>
+            <div class="item-title">${item.emoji} ${item.name} (${count})</div>
+            <div class="item-sub">+₪${item.cps}/שנ׳ | +₪${item.cpc}/לחיצה</div>
+          </div>
+          <button class="buy-btn" type="button" data-id="${item.id}" ${state.money < cost ? "disabled" : ""}>
+            קנה (₪${cost.toLocaleString()})
+          </button>
+        `;
+        shopListEl.appendChild(row);
       }
     }
 
-    els.mainFoodBtn.addEventListener("click", (e) => {
-      const gain = getCpc();
-      state.clicks += 1;
-      addMoney(gain);
-      playTone(460 + (state.clicks % 8) * 35, 0.05);
-      vibrate(10);
-      const rect = els.clickStage.getBoundingClientRect();
-      const x = e.clientX ? e.clientX - rect.left : rect.width / 2;
-      const y = e.clientY ? e.clientY - rect.top : rect.height / 2;
-      spawnFloatingText(`+₪${gain.toLocaleString()}`, x, y);
+    foodBtn.addEventListener("click", () => {
+      state.money += getCpc();
+      save();
       render();
     });
 
-    els.playerNameInput.addEventListener("input", (e) => {
-      state.playerName = e.target.value;
-      saveState();
-      render();
-    });
-
-    els.soundBtn.addEventListener("click", () => {
-      state.soundOn = !state.soundOn;
-      saveState();
-      render();
-    });
-
-    els.resetBtn.addEventListener("click", () => {
-      const fresh = defaultState();
-      fresh.playerName = state.playerName;
-      Object.assign(state, fresh);
-      saveState();
-      render();
-      showToast("ההתקדמות אופסה");
-    });
-
-    els.mult2Btn.addEventListener("click", () => {
-      state.vipX2 = !state.vipX2;
-      saveState();
-      render();
-    });
-
-    els.mult5Btn.addEventListener("click", () => {
-      state.vipX5 = !state.vipX5;
-      saveState();
-      render();
-    });
-
-    els.tabShopBtn.addEventListener("click", () => {
-      activeTab = "shop";
-      render();
-    });
-
-    els.tabAchBtn.addEventListener("click", () => {
-      activeTab = "ach";
-      render();
-    });
-
-    els.listContainer.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-buy]");
+    shopListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".buy-btn");
       if (!btn) return;
-      buyFood(Number(btn.getAttribute("data-buy")));
+      const item = ITEMS.find((i) => i.id === btn.dataset.id);
+      if (!item) return;
+      const cost = getCost(item);
+      if (state.money < cost) return;
+      state.money -= cost;
+      state.counts[item.id] = (state.counts[item.id] || 0) + 1;
+      save();
+      render();
     });
 
-    // חסימת זום כפול במובייל
-    let lastTouchEnd = 0;
-    document.addEventListener("touchend", (e) => {
-      const now = Date.now();
-      if (now - lastTouchEnd <= 300) {
-        e.preventDefault();
-      }
-      lastTouchEnd = now;
-    }, { passive: false });
+    resetBtn.addEventListener("click", () => {
+      state = { money: 0, counts: {} };
+      save();
+      render();
+    });
 
     setInterval(() => {
       const cps = getCps();
       if (cps > 0) {
-        addMoney(cps);
+        state.money += cps;
+        save();
         render();
       }
     }, 1000);
 
-    setInterval(() => {
-      if (Math.random() < 0.45) {
-        spawnGoldenDish();
-      }
-    }, 15000);
-
-    setInterval(saveState, 5000);
-
-    checkAchievements();
+    load();
     render();
   </script>
 </body>
